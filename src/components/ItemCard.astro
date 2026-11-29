@@ -6,6 +6,7 @@
 // - placeholder: can't be opened; hovering shows "This blog is under construction…"
 // - big block (`buttons:` in the frontmatter): flat and still; only its 3D buttons are interactive
 import BlockButtons from './BlockButtons.astro';
+import PinTag from './PinTag.astro';
 import { UNDER_CONSTRUCTION, itemHref, langOf, linkKind, metaText, type Post } from '../utils';
 
 interface Props {
@@ -30,7 +31,7 @@ const noteId = `${post.id}-soon`;
         {pinned && (
           <>
             <span class="dot" aria-hidden="true">·</span>
-            <span class="eyebrow">Pinned</span>
+            <PinTag />
           </>
         )}
       </div>
@@ -43,7 +44,7 @@ const noteId = `${post.id}-soon`;
       {(meta || pinned) && (
         <div class="card__meta item__meta">
           {meta && <span class="eyebrow">{meta}</span>}
-          {pinned && <span class="eyebrow">Pinned</span>}
+          {pinned && <PinTag />}
         </div>
       )}
       <Title class="card__title item__title">{title}</Title>
@@ -69,7 +70,7 @@ const noteId = `${post.id}-soon`;
               ·
             </span>
           )}
-          {pinned && <span class="eyebrow">Pinned</span>}
+          {pinned && <PinTag />}
         </div>
       )}
       <Title class="card__title item__title">{title}</Title>

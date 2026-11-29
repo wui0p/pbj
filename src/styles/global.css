@@ -226,7 +226,7 @@ body.home {
   font-style: italic;
 }
 
-/* ---------- Story-style paragraphs: Times-like serif, justified ---------- */
+/* ---------- Story-style paragraphs: Times-like serif, aligned left ---------- */
 .serif-text p,
 .serif-text li {
   font-family: var(--font-display);
@@ -235,7 +235,7 @@ body.home {
 }
 
 .serif-text p {
-  text-align: justify;
+  text-align: left;
 }
 
 /* ---------- Highlights: a butter marker sweeps in when the section scrolls into view
@@ -336,7 +336,7 @@ a.card:focus-visible {
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.35;
-  text-align: justify;
+  text-align: left;
   opacity: 0;
   visibility: hidden;
   transform: translateY(calc(-50% + 4px));

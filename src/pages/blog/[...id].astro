@@ -170,7 +170,7 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
     font-size: 1.15rem;
     color: var(--ink-soft);
     margin: 0 0 2.2rem;
-    text-align: justify;
+    text-align: left;
   }
 
   .post__cover {
@@ -201,10 +201,10 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
     margin-bottom: 0;
   }
 
-  /* every line justified, not ragged */
+  /* aligned left (ragged right), like all the site's text since 2026-11-30 */
   .prose :global(p),
   .prose :global(li) {
-    text-align: justify;
+    text-align: left;
   }
 
   .prose :global(h2),

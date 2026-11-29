@@ -458,7 +458,7 @@ const noteParts = ({ text, link }: TripNote) => {
   }
 
   /* a note takes the tile where the next photo would be: the site's plain sans, a little heavier than body
-     text, justified, on the page itself */
+     text, aligned left, on the page itself */
   .story__note {
     display: grid;
     align-content: center;
@@ -467,7 +467,7 @@ const noteParts = ({ text, link }: TripNote) => {
     font-weight: 500;
     font-size: clamp(0.85rem, 0.98vw, 1.02rem);
     line-height: 1.55;
-    text-align: justify;
+    text-align: left;
     color: var(--ink);
   }
 
