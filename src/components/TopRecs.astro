@@ -3,9 +3,15 @@
 // the home page and on the Thoughts page, the same size in both.
 // The helmet goes to my own Goodreads review, the record to the EPIC section of the Bravo Songs post, the sword
 // to my thoughts on Frieren on the Series page (same tab), and the island to Rich & Poor on YouTube.
-import { url } from '../utils';
+import { lurl } from '../utils';
+import { getLang } from '../i18n';
 
-const recs: { id: string; title: string; desc: string; cta: string; url: string; internal?: boolean }[] = [
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
+const url = (path: string) => lurl(path, lang);
+
+type Rec = { id: string; title: string; desc: string; cta: string; url: string; internal?: boolean };
+const recsEn: Rec[] = [
   {
     id: 'helmet',
     title: 'Song of Achilles · novel',
@@ -40,6 +46,23 @@ const recs: { id: string; title: string; desc: string; cta: string; url: string;
     url: 'https://www.youtube.com/watch?v=ef568d0CrRY&t=8090s',
   },
 ];
+
+// the Chinese copy: only each card's line (its description) is Chinese (Taiwan names: 阿基里斯、帕特羅克洛斯、奧德修斯、芙莉蓮)
+const ZH: Record<string, Pick<Rec, 'desc'>> = {
+  helmet: {
+    desc: '以阿基里斯的同伴帕特羅克洛斯的視角，把《伊里亞德》重新寫成一段愛情故事',
+  },
+  record: {
+    desc: '奧德修斯一路奮戰回家，並明白每一次的仁慈、狡詐與殘忍都有代價',
+  },
+  sword: {
+    desc: '一位比朋友們活得更久的精靈，踏上旅程，終於試著去理解她失去的那些人',
+  },
+  island: {
+    desc: '一部很長的 Minecraft YouTube 影片。就算不懂 Minecraft，也能享受這部傑作：1,000 名玩家在其中模擬文明。',
+  },
+};
+const recs = zh ? recsEn.map((r) => ({ ...r, ...ZH[r.id] })) : recsEn;
 ---
 
 <div class="top-recs">
@@ -106,7 +129,7 @@ const recs: { id: string; title: string; desc: string; cta: string; url: string;
           </a>
           <div class="rec__tip depth" id={`rec-${r.id}`} role="tooltip">
             <p class="rec__name">{r.title}</p>
-            <p class="rec__desc" set:html={r.desc} />
+            <p class="rec__desc" lang={zh ? "zh-Hant-TW" : undefined} set:html={r.desc} />
             <p class="rec__cta">{r.cta} →</p>
           </div>
         </li>

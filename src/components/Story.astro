@@ -3,6 +3,11 @@ import { Image } from 'astro:assets';
 import bookworm from '../assets/story/bookworm.jpg';
 import { categoryUrl } from '../utils';
 import TopRecs from './TopRecs.astro';
+import { getLang } from '../i18n';
+
+// on the Chinese copy only the two paragraphs and the painting's hover note are Chinese
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
 ---
 
 <section class="story" id="story" aria-labelledby="story-heading">
@@ -12,7 +17,7 @@ import TopRecs from './TopRecs.astro';
       <div class="story__paint">
         <Image
           src={bookworm}
-          alt="Carl Spitzweg's The Bookworm: an old man on a library ladder, reading among tall shelves"
+          alt={"Carl Spitzweg's The Bookworm: an old man on a library ladder, reading among tall shelves"}
           widths={[400, 700, 1000]}
           sizes="(max-width: 900px) 60vw, 300px"
           class="story__img"
@@ -23,13 +28,31 @@ import TopRecs from './TopRecs.astro';
       </div>
       <p
         class="art-caption"
-        data-note="This painting depicts a librarian who only knows reading. Head all in the book, hands full of books, back toward the light, and even though he climbed high, he only climbed as high as the bookshelves go. Independent thinking and seeing the world are as important as reading knowledge."
+        data-note={zh
+          ? "這幅畫描繪了一位只懂得閱讀的圖書館員。頭埋在書裡、雙手抱滿了書、背對著光；即使爬得很高，也只能爬到書架那麼高。獨立思考與看見世界，和閱讀知識一樣重要。"
+          : "This painting depicts a librarian who only knows reading. Head all in the book, hands full of books, back toward the light, and even though he climbed high, he only climbed as high as the bookshelves go. Independent thinking and seeing the world are as important as reading knowledge."}
       >
         * Carl Spitzweg, <em>The Bookworm</em>, c. 1851</p>
     </div>
 
     <div class="story__text">
       <div class="serif-text" data-reveal>
+        {zh ? (
+          <>
+            <p lang="zh-Hant-TW">
+              很多人把非小說類書籍當作唯一正經的學習方式，看不起小說。我的看法不同。勵志書告訴你該相信什麼；<span class="hl"
+                >一個好故事則讓你親身經歷它，而用這種方式學到的東西，比紙上的任何建議都更深刻。</span
+              >
+            </p>
+            <p lang="zh-Hant-TW">
+              這就是為什麼我喜愛各種形式的故事，從《阿基里斯之歌》這樣的小說，到《EPIC: The Musical》這樣的音樂劇，再到《葬送的芙莉蓮》這樣的動畫。<span
+                class="hl"
+                style="--hl-delay: 0.5s">這也是我正在寫一部奇幻小說的原因。</span
+              >我不期待它讓我成名，只希望有一天，能在某個地方，看到我想像中的其中一個世界完成並出版。
+            </p>
+          </>
+        ) : (
+        <>
         <p>
           Many people treat non-fiction as the only serious way to learn and look down on fiction. I see it differently.
           A self-help book tells you what to believe. <span class="hl"
@@ -44,6 +67,8 @@ import TopRecs from './TopRecs.astro';
           > I don’t expect it to make me famous. I just want to see one of the worlds I imagine finished and published
           someday, somewhere.
         </p>
+        </>
+        )}
         <p class="story__quote">
           <span class="hl" style="--hl-delay: 1.2s"
             >“I probably just want someone to remember who I am.<br />Even if only a little.”</span
@@ -54,7 +79,7 @@ import TopRecs from './TopRecs.astro';
       <div class="story__recs">
         <TopRecs />
       </div>
-      <a class="story__more" href={`${categoryUrl('thoughts')}#recommendations`}>More recommendations <span aria-hidden="true">→</span></a>
+      <a class="story__more" href={`${categoryUrl('thoughts', lang)}#recommendations`}>{"More recommendations"} <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

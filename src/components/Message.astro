@@ -4,6 +4,10 @@ import ocean from '../assets/message/lonely-ocean.jpg';
 import oceanFirst from '../assets/message/lonely-ocean-2023.jpg';
 import monet from '../assets/message/impression-sunrise.jpg';
 import sunflowers from '../assets/message/sunflowers.jpg';
+import { getLang } from '../i18n';
+
+// on the Chinese copy only the descriptions are Chinese: the Lonely Ocean paragraph and the paintings' hover notes
+const zh = getLang(Astro.url) === 'zh';
 
 // "Important message" scrolling moments.
 // Every word is either fully on the page (ink) or fully on a painting (white): never split.
@@ -12,13 +16,13 @@ import sunflowers from '../assets/message/sunflowers.jpg';
 const first = await getImage({ src: oceanFirst, width: 1000 });
 ---
 
-<section class="msg" id="about" aria-label="About me">
+<section class="msg" id="about" aria-label={"About me"}>
   <!-- 1. my own painting, wall to wall -->
   <div class="ocean" data-reveal>
     <div class="ocean__band">
       <Image
         src={ocean}
-        alt="Jeffrey Wu's painting Lonely Ocean: a small green sea turtle swimming alone in deep blue water"
+        alt={"Jeffrey Wu's painting Lonely Ocean: a small green sea turtle swimming alone in deep blue water"}
         widths={[1024]}
         sizes="100vw"
         class="ocean__img"
@@ -32,8 +36,20 @@ const first = await getImage({ src: oceanFirst, width: 1000 });
     <!-- caption left, IC DESIGN right, both right under the painting -->
     <div class="ocean__under">
       <div class="ocean__about">
-        <p class="art-caption ocean__caption">* Jeffrey Wu, <em>Lonely Ocean</em>, 2023–2024</p>
+        <p class="art-caption ocean__caption">
+          * Jeffrey Wu, <em>Lonely Ocean</em>, 2023–2024
+        </p>
         <!-- about my painting: drawing is something I enjoy doing -->
+        {zh ? (
+          <p class="ocean__desc" lang="zh-Hant-TW">
+            <span class="hl">這是我畫過最喜歡的一幅畫。</span><button
+              type="button"
+              class="ocean__first"
+              data-first-open
+              aria-haspopup="dialog">第一版</button
+            >畫於 2023 年，想捕捉海洋藍的美，以及駛向未知的感覺。一年後，我重新回到這幅畫，用油畫顏料讓它更有層次與深度。我最喜歡的細節，是陽光照在海龜頭上的那一刻，彷彿牠正游向更明亮的地方。
+          </p>
+        ) : (
         <p class="ocean__desc">
           <span class="hl">This is my favorite painting I’ve made.</span> The <button
             type="button"
@@ -45,20 +61,21 @@ const first = await getImage({ src: oceanFirst, width: 1000 });
           and made it richer in depth, using oil paint. The detail I enjoy the most is the sunlight hitting the head of
           the sea turtle, as if it is heading somewhere brighter.
         </p>
+        )}
       </div>
       <p class="heading msg__words ocean__ic">IC Design</p>
     </div>
     <!-- the first version, larger, over the greyed page -->
-    <dialog class="first" data-first aria-label="Lonely Ocean, first version (2023)">
+    <dialog class="first" data-first aria-label={"Lonely Ocean, first version (2023)"}>
       <img
         class="first__img"
         data-src={first.src}
         width={first.attributes.width}
         height={first.attributes.height}
-        alt="The first version of Lonely Ocean (2023): a small sea turtle in teal water that darkens towards the bottom, with white specks like bubbles"
+        alt={"The first version of Lonely Ocean (2023): a small sea turtle in teal water that darkens towards the bottom, with white specks like bubbles"}
       />
-      <p class="first__cap">First version · 2023</p>
-      <button type="button" class="first__close" data-first-close aria-label="Close the picture">
+      <p class="first__cap">{"First version · 2023"}</p>
+      <button type="button" class="first__close" data-first-close aria-label={"Close the picture"}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
     </dialog>
@@ -69,7 +86,7 @@ const first = await getImage({ src: oceanFirst, width: 1000 });
     <figure class="share__monet">
       <Image
         src={monet}
-        alt="Claude Monet's Impression, Sunrise: an orange sun over a blue harbour with small boats"
+        alt={"Claude Monet's Impression, Sunrise: an orange sun over a blue harbour with small boats"}
         widths={[600, 985]}
         sizes="(max-width: 760px) 100vw, 57vw"
         class="share__img"
@@ -77,18 +94,22 @@ const first = await getImage({ src: oceanFirst, width: 1000 });
       />
       <figcaption
         class="art-caption"
-        data-note="I like how oil paintings have these heavy brushstrokes, making them feel raw and real. It heavily influenced my Lonely Ocean painting."
+        data-note={zh
+          ? "我喜歡油畫厚重的筆觸，讓畫面感覺粗獷又真實。它深深影響了我的《Lonely Ocean》。"
+          : "I like how oil paintings have these heavy brushstrokes, making them feel raw and real. It heavily influenced my Lonely Ocean painting."}
         >* Claude Monet, <em>Impression, Sunrise</em>, 1872</figcaption>
     </figure>
     <div class="share__right">
       <figure class="share__sun">
         <figcaption
           class="art-caption"
-          data-note="To me, what a dying sunflower shows is the strength of life. It withered with grace and shone even in the last part of its life."
+          data-note={zh
+            ? "對我來說，凋零的向日葵展現的是生命的力量。它優雅地枯萎，即使在生命的最後一刻依然閃耀。"
+            : "To me, what a dying sunflower shows is the strength of life. It withered with grace and shone even in the last part of its life."}
           >* Vincent van Gogh, <em>Sunflowers</em>, 1887</figcaption>
         <Image
           src={sunflowers}
-          alt="Detail of Vincent van Gogh's Sunflowers: the orange seed head on a sky-blue cloth"
+          alt={"Detail of Vincent van Gogh's Sunflowers: the orange seed head on a sky-blue cloth"}
           widths={[877]}
           sizes="(max-width: 760px) 100vw, 41vw"
           class="share__img"
@@ -96,7 +117,7 @@ const first = await getImage({ src: oceanFirst, width: 1000 });
         />
       </figure>
       <p class="heading msg__words share__words">
-        I want to share what I think is beautiful about IC and myself as a person.
+        {"I want to share what I think is beautiful about IC and myself as a person."}
       </p>
     </div>
   </div>

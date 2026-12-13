@@ -2,6 +2,16 @@
 import { Image } from 'astro:assets';
 import Boards from './Boards.astro';
 import almond from '../assets/hero/almond-blossom.jpg';
+import { getLang, otherLangPath } from '../i18n';
+
+// on the Chinese copy only the painting's hover note is Chinese
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
+// ENG / 中文 lives only here, just outside the frame's top-right corner (not in the top bar)
+const switchTo = [
+  { code: 'en', text: 'ENG', href: otherLangPath(Astro.url, 'en'), hreflang: 'en' },
+  { code: 'zh', text: '中文', href: otherLangPath(Astro.url, 'zh'), hreflang: 'zh-Hant-TW' },
+] as const;
 ---
 
 <header class="hero">
@@ -36,9 +46,35 @@ import almond from '../assets/hero/almond-blossom.jpg';
     <p class="subtitle heading">Portfolio &amp; Blogs</p>
     <p
       class="art-caption hero__caption"
-      data-note="The most beautiful painting, in my opinion. Different from his normal work, it is a symbol of hope and a symbol of care."
+      data-note={zh
+        ? "在我看來，這是最美的一幅畫。它和他平常的作品不同，是希望的象徵，也是關懷的象徵。"
+        : "The most beautiful painting, in my opinion. Different from his normal work, it is a symbol of hope and a symbol of care."}
     >
-      * Vincent van Gogh, <em>Almond Blossom</em>, 1890</p>
+      * Vincent van Gogh, <em>Almond Blossom</em>, 1890
+    </p>
+    <!-- ENG / 中文: the current one bold with a butter line, the other grey; opens this page in that language -->
+    <p class="hero__lang" role="group" aria-label="Language">
+      {
+        switchTo.map((s, i) => (
+          <>
+            {i > 0 && (
+              <span class="hero__lang-sep" aria-hidden="true">
+                /
+              </span>
+            )}
+            {s.code === lang ? (
+              <span class="hero__lang-opt is-current" aria-current="true" lang={s.hreflang}>
+                {s.text}
+              </span>
+            ) : (
+              <a class="hero__lang-opt" href={s.href} hreflang={s.hreflang} lang={s.hreflang} data-lang-switch>
+                {s.text}
+              </a>
+            )}
+          </>
+        ))
+      }
+    </p>
   </div>
 
   <!-- looks like a menu icon, but opens no menu: it glides down to Lonely Ocean, where the top bar appears -->
@@ -59,6 +95,10 @@ import almond from '../assets/hero/almond-blossom.jpg';
 
 <script>
   import { scrollUnderBar } from '../scroll';
+  import { initLangSwitch } from '../langSwitch';
+
+  // ENG / 中文 opens the other language's home page, with anything you had open still open (src/langSwitch.ts)
+  initLangSwitch();
 
   // Fit the title's viewBox to the actual ink bounds of "JEFFREY WU" (same font as
   // PORTFOLIO & BLOGS), so the stretched letters touch the edges of their box exactly.
@@ -162,6 +202,56 @@ import almond from '../assets/hero/almond-blossom.jpg';
     color: rgb(64 64 64 / 0.62);
   }
 
+  /* ENG / 中文, just above the frame's top-right corner (mirrors the caption under its bottom-left): butter and
+     heavy like the title, so it's easy to see; the current one with a butter line under it, the other lighter */
+  .hero__lang {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 100%;
+    margin: 0 0 0.35rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+    font-size: clamp(1.3rem, calc(var(--fw) * 0.034), 2.1rem);
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--butter);
+  }
+
+  /* the same line height and font for both words: the site's Chinese-text rule (line-height 1.85) would
+     otherwise make 中文's box taller and push its underline far below the letters */
+  .hero__lang-opt {
+    line-height: 1.15;
+    font-family: var(--font-sans);
+    padding: 2px 1px;
+    border-bottom: 3px solid transparent;
+    color: var(--butter);
+    text-decoration: none;
+    transition:
+      opacity 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+
+  a.hero__lang-opt {
+    opacity: 0.78;
+  }
+
+  a.hero__lang-opt:hover,
+  a.hero__lang-opt:focus-visible {
+    opacity: 1;
+    border-bottom-color: var(--butter);
+  }
+
+  .hero__lang-opt.is-current {
+    border-bottom-color: var(--butter);
+  }
+
+  .hero__lang-sep {
+    opacity: 0.55;
+  }
   .title {
     font-weight: 400;
     line-height: 0;

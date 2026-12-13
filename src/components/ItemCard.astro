@@ -7,7 +7,8 @@
 // - big block (`buttons:` in the frontmatter): flat and still; only its 3D buttons are interactive
 import BlockButtons from './BlockButtons.astro';
 import PinTag from './PinTag.astro';
-import { UNDER_CONSTRUCTION, itemHref, langOf, linkKind, metaText, type Post } from '../utils';
+import { itemHref, langOf, linkKind, linkKindText, metaText, underConstruction, type Post } from '../utils';
+import { getLang, ui, zhMark } from '../i18n';
 
 interface Props {
   post: Post;
@@ -17,9 +18,11 @@ interface Props {
 
 const { post, as: Title = 'h3' } = Astro.props;
 const { title, summary, pinned, buttons, placeholder } = post.data;
-const meta = metaText(post);
+// (on the Chinese copy the summary comes in Chinese already: getPosts(lang))
+const lang = getLang(Astro.url);
+const meta = metaText(post, lang);
 const kind = linkKind(post);
-const { href, external } = itemHref(post);
+const { href, external } = itemHref(post, lang);
 const noteId = `${post.id}-soon`;
 ---
 
@@ -36,7 +39,7 @@ const noteId = `${post.id}-soon`;
         )}
       </div>
       <Title class="card__title item__title">{title}</Title>
-      {summary && <p class="card__summary">{summary}</p>}
+      {summary && <p class="card__summary" lang={zhMark(lang, summary)}>{summary}</p>}
       <BlockButtons buttons={buttons} idPrefix={post.id} class="item__buttons" />
     </div>
   ) : placeholder ? (
@@ -48,9 +51,9 @@ const noteId = `${post.id}-soon`;
         </div>
       )}
       <Title class="card__title item__title">{title}</Title>
-      {summary && <p class="card__summary">{summary}</p>}
+      {summary && <p class="card__summary" lang={zhMark(lang, summary)}>{summary}</p>}
       <span class="soon__note" id={noteId} role="tooltip">
-        {UNDER_CONSTRUCTION}
+        {underConstruction(lang)}
       </span>
     </div>
   ) : (
@@ -75,11 +78,11 @@ const noteId = `${post.id}-soon`;
       )}
       <Title class="card__title item__title">{title}</Title>
       {summary && (
-        <p class="card__summary">
-          {kind && <span class="link-kind">[{kind}]</span>} {summary}
+        <p class="card__summary" lang={zhMark(lang, summary)}>
+          {kind && <span class="link-kind" lang="en">[{linkKindText(kind, lang)}]</span>} {summary}
         </p>
       )}
-      {external && <span class="sr-only">(opens in a new tab)</span>}
+      {external && <span class="sr-only">{ui(lang).newTab}</span>}
       <span class="go" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M9 4.5 16.5 12 9 19.5" />

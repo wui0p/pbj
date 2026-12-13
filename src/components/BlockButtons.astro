@@ -6,6 +6,8 @@
 //   A click outside, Esc or picking a choice rolls it back up.
 // - neither: does nothing yet; its `note` appears beside it on hover / focus
 // a choice without href can't be opened (e.g. a paper under review): its note pops out on hover / tap instead
+import { getLang, ui } from '../i18n';
+
 type MenuItem = { label: string; detail?: string; href?: string; note?: string };
 type Button = { label: string; href?: string; action?: 'demo'; note?: string; menu?: MenuItem[] };
 
@@ -17,6 +19,8 @@ interface Props {
 }
 
 const { buttons, idPrefix, class: cls } = Astro.props;
+// (the buttons' words come already in the page's language: getPosts(lang))
+const newTab = ui(getLang(Astro.url)).newTab;
 ---
 
 <div class:list={['block-buttons', cls]}>
@@ -58,7 +62,7 @@ const { buttons, idPrefix, class: cls } = Astro.props;
                     <span class="block-buttons__choice-label">{m.label}</span>
                     {m.detail && <span class="block-buttons__choice-detail">{m.detail}</span>}
                     {m.note && <span class="block-buttons__choice-note">{m.note}</span>}
-                    <span class="sr-only">(opens in a new tab)</span>
+                    <span class="sr-only">{newTab}</span>
                   </a>
                 </li>
               ) : (

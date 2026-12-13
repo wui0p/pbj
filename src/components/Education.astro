@@ -3,6 +3,11 @@ import { Image } from 'astro:assets';
 import athens from '../assets/education/school-of-athens.jpg';
 import { categoryUrl } from '../utils';
 import { TEACHING_STATS } from '../consts';
+import { getLang } from '../i18n';
+
+// EDUCATION (the word that travels down the painting) stays English in both languages
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
 // The teaching jobs themselves (photos, descriptions, stats) live on the Teaching page:
 // src/content/blog/teaching-*.md
 ---
@@ -13,6 +18,18 @@ import { TEACHING_STATS } from '../consts';
       <p class="edu__quote">
         <span class="hl">“Anyone can cook.”</span> — Gusteau, <em>Ratatouille</em>
       </p>
+      {zh ? (
+        <>
+          <p lang="zh-Hant-TW">
+            國小時，我是班上成績墊底的學生之一。但老師注意到了我的進步，並告訴了我，給了我鼓勵。<span
+              class="hl"
+              style="--hl-delay: 0.6s">就我的經驗來說，每一個小小的肯定，都能累積成偉大。</span
+            >
+          </p>
+          <p lang="zh-Hant-TW">現在，我試著成為那樣的老師。以下是我一直在做這件事的地方：</p>
+        </>
+      ) : (
+      <>
       <p>
         In elementary school, I was among the bottom students. But the teacher noticed my improvement and told me,
         giving me encouragement. <span class="hl" style="--hl-delay: 0.6s"
@@ -20,28 +37,29 @@ import { TEACHING_STATS } from '../consts';
         >
       </p>
       <p>Now I try to be that teacher. Here is where I’ve been doing that:</p>
+      </>
+      )}
       <ul class="edu__list">
         <li>TA, Electronics (II)</li>
         <li>Educator, “Physics World” exhibition</li>
         <li>Physics TA &amp; tutor, private institute</li>
       </ul>
-
       <!-- the same numbers as beside the Teaching page's painting (TEACHING_STATS in consts.ts) -->
       <ul class="edu__stats">
         {TEACHING_STATS.map((s) => <li class="depth">{s.num} {s.label}</li>)}
       </ul>
 
       <!-- goes to the Teaching page, where each job opens with its photo and details -->
-      <a class="btn-3d btn-3d--butter depth" href={categoryUrl('teaching')}>See detailed teaching work</a>
+      <a class="btn-3d btn-3d--butter depth" href={categoryUrl('teaching', lang)}>{"See detailed teaching work"}</a>
     </div>
 
     <!-- EDUCATION travels down this column as you scroll, leaving outlined "shells" behind -->
     <div class="edu__art" data-edu-art>
-      <p class="art-caption edu__caption" data-note="The next Renaissance is near us.">* Raphael, <em>The School of Athens</em>, 1509–1511</p>
+      <p class="art-caption edu__caption" data-note={zh ? "下一場文藝復興就在我們身邊。" : "The next Renaissance is near us."}>* Raphael, <em>The School of Athens</em>, 1509–1511</p>
       <div class="edu__paint" data-paint>
         <Image
           src={athens}
-          alt="Raphael's The School of Athens: philosophers gathered on the steps of a great hall"
+          alt={"Raphael's The School of Athens: philosophers gathered on the steps of a great hall"}
           widths={[700, 1100, 1600, 2000]}
           sizes="(max-width: 900px) 100vw, 46vw"
           class="edu__img"

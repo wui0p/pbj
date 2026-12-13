@@ -26,6 +26,8 @@
       note.id = `art-note-${i}`;
       note.setAttribute('role', 'tooltip');
       note.textContent = cap.dataset.note ?? '';
+      // a Chinese note (on the Chinese copy) gets the rounded Chinese font
+      note.lang = /[\u3400-\u9fff]/.test(note.textContent) ? 'zh-Hant-TW' : '';
       layer.append(note);
       notes.push(note);
 

@@ -4,15 +4,22 @@
 // pushing the other jobs down; × or clicking the block again closes it. Arriving at /category/teaching/#<id>
 // (e.g. a shared link) opens that job.
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import { dateText, isoDate, langOf, type Post } from '../utils';
+import { getLang, zhMark } from '../i18n';
 
 interface Props {
   posts: Post[];
 }
 
+// in Chinese, a job's description is the body of src/content/zh/blog/<id>.md (its English one otherwise)
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
 const jobs = await Promise.all(
-  Astro.props.posts.map(async (post) => ({ post, Content: (await render(post)).Content })),
+  Astro.props.posts.map(async (post) => {
+    const zhEntry = zh ? await getEntry('zhBlog', post.id) : undefined;
+    return { post, Content: (await render(zhEntry ?? post)).Content };
+  }),
 );
 ---
 
@@ -21,7 +28,7 @@ const jobs = await Promise.all(
     jobs.map(({ post, Content }) => {
       const { title, summary, date, popup } = post.data;
       const [role, where] = title.split(' · ');
-      const when = dateText(post);
+      const when = dateText(post, lang);
       const detailId = `${post.id}-detail`;
       return (
         <li class="jobs__item">
@@ -40,7 +47,7 @@ const jobs = await Promise.all(
               </time>
             )}
             <span class="jobs__title">{title}</span>
-            {summary && <span class="jobs__summary">{summary}</span>}
+            {summary && <span class="jobs__summary" lang={zhMark(lang, summary)}>{summary}</span>}
             <span class="go" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M9 4.5 16.5 12 9 19.5" />
@@ -66,7 +73,7 @@ const jobs = await Promise.all(
                 />
                 {popup.caption && <figcaption class="job-pop__caption">{popup.caption}</figcaption>}
               </figure>
-              <div class="job-pop__body">
+              <div class="job-pop__body" lang={zh ? "zh-Hant-TW" : undefined}>
                 <h3 class="job-pop__title">
                   {role}
                   {where && (

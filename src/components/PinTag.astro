@@ -1,9 +1,12 @@
 ---
 // "PINNED" on a category-page block, with a small drawn push pin after it (2026-11-30)
+import { getLang } from '../i18n';
+
+const zh = getLang(Astro.url) === 'zh';
 ---
 
 <span class="eyebrow pin-tag">
-  Pinned
+  {'Pinned'}
   <svg class="pin-tag__icon" viewBox="0 0 24 24" aria-hidden="true">
     <g transform="rotate(35 12 12)">
       <rect x="7.5" y="1.5" width="9" height="3" rx="1.5" />

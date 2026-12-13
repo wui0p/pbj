@@ -2,6 +2,11 @@
 import { Image } from 'astro:assets';
 import adam from '../assets/portfolio/creation-of-adam.jpg';
 import { categoryUrl } from '../utils';
+import { getLang } from '../i18n';
+
+// AI & BRAIN sits on the painting: English in both languages
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
 ---
 
 <section class="ai" id="portfolio" aria-labelledby="ai-heading">
@@ -15,7 +20,7 @@ import { categoryUrl } from '../utils';
         <!-- Michelangelo, The Creation of Adam (c. 1512, public domain) -->
         <Image
           src={adam}
-          alt="Michelangelo's The Creation of Adam: Adam reaching out to touch God's hand"
+          alt={"Michelangelo's The Creation of Adam: Adam reaching out to touch God's hand"}
           widths={[700, 1100, 1600, 2000]}
           sizes="(max-width: 900px) 100vw, 55vw"
           class="ai__img"
@@ -28,12 +33,33 @@ import { categoryUrl } from '../utils';
       </div>
       <p
         class="art-caption"
-        data-note="If you look closely, what is behind God is a drawing of the brain. In this situation, the human symbolizes AI, and God symbolizes a brain, as we try to mimic only a part of nature."
+        data-note={zh
+          ? "仔細看，上帝身後的其實是一顆大腦的圖。在這裡，人類象徵 AI，上帝象徵大腦，因為我們只是試著模仿大自然的一小部分。"
+          : "If you look closely, what is behind God is a drawing of the brain. In this situation, the human symbolizes AI, and God symbolizes a brain, as we try to mimic only a part of nature."}
       >
         * Michelangelo, <em>The Creation of Adam</em>, c. 1508–1512</p>
     </div>
 
     <div class="ai__text serif-text" data-reveal>
+      {zh ? (
+        <>
+          <p lang="zh-Hant-TW">
+            你覺得 AI 聰明嗎？它很聰明，但並不有效率。<span class="hl"
+              >訓練 GPT-3 所用的能源，相當於 370 顆人腦運轉 20 年</span
+            >。而這還只是訓練，讓它持續運作，還需要更多的能源、土地、水和其他資源。
+          </p>
+          <p lang="zh-Hant-TW">
+            我想做的，是能幫助我們地球的東西，例如<span class="hl" style="--hl-delay: 0.55s">逆向工程我們的大腦</span
+            >，讓 AI 變得更好、更安全，也更環保。
+          </p>
+          <p lang="zh-Hant-TW">
+            我一直在實作和研究脈衝神經網路（SNN），這是一種<span class="hl" style="--hl-delay: 0.95s"
+              >模仿我們神經元的新一代 AI 運算方式</span
+            >。
+          </p>
+        </>
+      ) : (
+      <>
       <p>
         Do you think AI is smart? It is, but it isn't efficient. <span class="hl"
           >Training GPT-3 used as much energy as 370 human brains running for 20 years</span
@@ -50,10 +76,12 @@ import { categoryUrl } from '../utils';
           style="--hl-delay: 0.95s">newer version of AI computation that mimics our neurons</span
         >.
       </p>
+      </>
+      )}
       <div class="ai__cta">
-        <span>Interested?</span>
+        <span>{"Interested?"}</span>
         <!-- the SNN capstone on the Research page: the same place its Pinned Items card goes -->
-        <a class="btn-3d btn-3d--butter depth" href={`${categoryUrl('research')}#snn-capstone`}>Dive deeper</a>
+        <a class="btn-3d btn-3d--butter depth" href={`${categoryUrl('research', lang)}#snn-capstone`}>{"Dive deeper"}</a>
       </div>
     </div>
   </div>

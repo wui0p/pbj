@@ -1,13 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
-import { CATEGORIES, CATEGORY_SLUGS } from '../consts';
-import { UNDER_CONSTRUCTION, categoryLabel, categoryUrl, itemHref, langOf, linkKind, metaText, type Post } from '../utils';
+import { CATEGORY_SLUGS, categoryText } from '../consts';
+import { categoryLabel, categoryUrl, itemHref, langOf, linkKind, linkKindText, metaText, underConstruction, type Post } from '../utils';
+import { getLang, ui, zhMark } from '../i18n';
 
 interface Props {
   posts: Post[];
 }
 
+// (posts come already in the page's language: getPosts(lang))
 const { posts } = Astro.props;
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
+const t = ui(lang);
 const pinned = posts.filter((p) => p.data.pinned);
 const counts = Object.fromEntries(
   CATEGORY_SLUGS.map((slug) => [slug, posts.filter((p) => p.data.category === slug).length]),
@@ -15,23 +20,21 @@ const counts = Object.fromEntries(
 // Misc holds questions, not posts
 const questions = (await getCollection('misc')).length;
 const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
-  slug === 'misc'
-    ? `${questions} ${questions === 1 ? 'question' : 'questions'}`
-    : `${counts[slug]} ${counts[slug] === 1 ? 'post' : 'posts'}`;
+  slug === 'misc' ? t.questions(questions) : t.posts(counts[slug]);
 ---
 
-<section class="menu-pinned" id="menu" aria-label="Menu and pinned items">
+<section class="menu-pinned" id="menu" aria-label={"Menu and pinned items"}>
   <div class="wrap grid">
     <nav class="menu depth" aria-labelledby="menu-heading">
-      <h2 class="heading menu__heading" id="menu-heading">The Menu</h2>
+      <h2 class="heading menu__heading" id="menu-heading">{"The Menu"}</h2>
       <ul class="menu__list">
         {
           CATEGORY_SLUGS.map((slug) => (
             <li>
-              <a class="menu__item" href={categoryUrl(slug)}>
-                <span class="menu__name"><span class="menu__mark">{CATEGORIES[slug].label}</span></span>
+              <a class="menu__item" href={categoryUrl(slug, lang)}>
+                <span class="menu__name"><span class="menu__mark">{categoryText(slug, lang).label}</span></span>
                 <span class="menu__info">
-                  {countText(slug)} · {CATEGORIES[slug].blurb}
+                  {countText(slug)} · {categoryText(slug, lang).blurb}
                 </span>
               </a>
             </li>
@@ -41,15 +44,15 @@ const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
     </nav>
 
     <div class="pinned">
-      <h2 class="heading pinned__heading">Pinned Items</h2>
+      <h2 class="heading pinned__heading">{"Pinned Items"}</h2>
       {
         pinned.length === 0 ? (
           <p class="pinned__empty">Nothing pinned yet. Set <code>pinned: true</code> on a post.</p>
         ) : (
           <ul class="pinned__list">
             {pinned.map((post) => {
-              const { href, external } = itemHref(post);
-              const meta = metaText(post);
+              const { href, external } = itemHref(post, lang);
+              const meta = metaText(post, lang);
               const kind = linkKind(post);
               // a placeholder can't be opened yet: no link, and a note on hover
               const soon = post.data.placeholder;
@@ -67,11 +70,11 @@ const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
                   >
                     {soon && (
                       <span class="soon__note" id={`${post.id}-pin-soon`} role="tooltip">
-                        {UNDER_CONSTRUCTION}
+                        {underConstruction(lang)}
                       </span>
                     )}
                     <div class="card__meta">
-                      <span class="eyebrow">{categoryLabel(post.data.category)}</span>
+                      <span class="eyebrow">{categoryLabel(post.data.category, lang)}</span>
                       {meta && (
                         <>
                           <span class="dot" aria-hidden="true">
@@ -83,8 +86,8 @@ const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
                     </div>
                     <h3 class="card__title">{post.data.title}</h3>
                     {post.data.summary && (
-                      <p class="card__summary">
-                        {kind && <span class="link-kind">[{kind}]</span>} {post.data.summary}
+                      <p class="card__summary" lang={zhMark(lang, post.data.summary)}>
+                        {kind && <span class="link-kind">[{linkKindText(kind, lang)}]</span>} {post.data.summary}
                       </p>
                     )}
                   </Tag>

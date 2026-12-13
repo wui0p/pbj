@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import ArtNotes from '../components/ArtNotes.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { url } from '../utils';
+import { getLang, otherLangPath, ui } from '../i18n';
 
 interface Props {
   title?: string;
@@ -10,19 +10,30 @@ interface Props {
   bodyClass?: string;
 }
 
-const { title, description = SITE_DESCRIPTION, bodyClass } = Astro.props;
-const fullTitle = title ? `${title} · Jeffrey Wu` : SITE_TITLE;
+// English at /…, and a copy at /zh/… whose descriptions are in Traditional Chinese (src/i18n.ts). Both are mostly
+// English, so <html lang> stays "en"; the Chinese paragraphs carry lang="zh-Hant-TW" themselves, and the zh-copy
+// class gives them the rounded Chinese font (global.css).
+const lang = getLang(Astro.url);
+const t = ui(lang);
+const { title, description = t.siteDescription, bodyClass } = Astro.props;
+const fullTitle = title ? `${title} · ${t.titleSuffix}` : t.siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// the same page in each language, for search engines
+const alternates = {
+  en: new URL(otherLangPath(Astro.url, 'en'), Astro.site),
+  'zh-Hant-TW': new URL(otherLangPath(Astro.url, 'zh'), Astro.site),
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={lang === 'zh' ? 'zh-copy' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([hl, href]) => <link rel="alternate" hreflang={hl} href={href} />)}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <meta name="theme-color" content="#B6D5D8" />
     <!-- the site is light only: tells phone browsers not to auto-darken it -->

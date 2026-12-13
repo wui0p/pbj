@@ -7,7 +7,8 @@
 // - click a photo: a larger copy opens over the page, which goes grey; click outside, × or Esc closes it
 import { Image, getImage } from 'astro:assets';
 import BackLink from './BackLink.astro';
-import { UNDER_CONSTRUCTION, url } from '../utils';
+import { UNDER_CONSTRUCTION, lurl } from '../utils';
+import { getLang } from '../i18n';
 import type { TripEntry, TripNote } from '../trips/types';
 
 interface Props {
@@ -35,7 +36,7 @@ const isWide = (w: number, h: number) => w / h > 1.15;
 const noteParts = ({ text, link }: TripNote) => {
   const at = link ? text.indexOf(link.words) : -1;
   if (!link || at === -1) return { before: text };
-  return { before: text.slice(0, at), words: link.words, href: url(link.to), after: text.slice(at + link.words.length) };
+  return { before: text.slice(0, at), words: link.words, href: lurl(link.to, getLang(Astro.url)), after: text.slice(at + link.words.length) };
 };
 ---
 

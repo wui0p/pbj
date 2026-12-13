@@ -1,6 +1,11 @@
 ---
 import { LINKS } from '../consts';
 import { categoryUrl } from '../utils';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro.url);
+// on the Chinese copy the AI disclosure line is Chinese (the rest of this section stays English)
+const zh = lang === 'zh';
 
 // The email is never written as plain text, in the HTML or in this source (which is public on GitHub).
 // It's kept here already reversed, in two parts, and the script below turns it back round in the browser.
@@ -11,23 +16,31 @@ const year = new Date().getFullYear();
 
 <footer class="info" id="information" aria-labelledby="info-heading">
   <div class="wrap">
-    <h2 class="heading info__heading" id="info-heading">Information</h2>
+    <h2 class="heading info__heading" id="info-heading">{'Information'}</h2>
 
     <div class="info__body">
       <div class="info__who">
         <p class="info__name">Jeffrey Wu</p>
-        <p class="info__line">NCHU Electrical Engineering · Senior · Lab&nbsp;EE612</p>
-        <p class="info__line">GPA 4.26/4.30 · Ranked top 7.8%</p>
+        <p class="info__line">
+          NCHU Electrical Engineering · Senior · Lab&nbsp;EE612
+        </p>
+        <p class="info__line">{'GPA 4.26/4.30 · Ranked top 7.8%'}</p>
       </div>
 
       <dl class="info__contact">
         <div>
-          <dt class="eyebrow">Email</dt>
+          <dt class="eyebrow">{'Email'}</dt>
           <dd>
             <span class="info__email" data-u={user} data-d={domain}>
-              <noscript>Turn on JavaScript to see the email address.</noscript>
+              <noscript>{'Turn on JavaScript to see the email address.'}</noscript>
             </span>
-            <button class="info__copy" type="button" data-copy hidden>Copy</button>
+            <button
+              class="info__copy"
+              type="button"
+              data-copy
+              data-copy-words={'Copy|Copied|Copy failed'}
+              hidden>{'Copy'}</button
+            >
           </dd>
         </div>
         <div>
@@ -46,11 +59,19 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- a small note at the very end: not the point of this section, so it stays quiet -->
-    <p class="info__ai">
-      <span class="info__ai-tag">AI Disclosure</span>
-      <span>Written and designed by Jeffrey Wu (a human). Built with help from AI tools for coding and grammar only.</span>
+    <p class="info__ai" lang={zh ? "zh-Hant-TW" : undefined}>
+      <span class="info__ai-tag">{zh ? "AI 使用聲明" : "AI Disclosure"}</span>
+      <span
+        >{
+          zh
+            ? "由吳聲寬（一個真人）撰寫與設計。AI 工具僅協助程式撰寫與文法。"
+            : "Written and designed by Jeffrey Wu (a human). Built with help from AI tools for coding and grammar only."
+        }</span
+      >
       <!-- opens the Misc answer "Did you design this website yourself?" -->
-      <a class="info__ai-link" href={`${categoryUrl('misc')}#design`}>How I designed it <span aria-hidden="true">→</span></a>
+      <a class="info__ai-link" href={`${categoryUrl('misc', lang)}#design`}
+        >{zh ? "我如何設計這個網站" : "How I designed it"} <span aria-hidden="true">→</span></a
+      >
     </p>
     <p class="info__fine">© {year} Jeffrey Wu</p>
   </div>
@@ -69,15 +90,16 @@ const year = new Date().getFullYear();
     holder.replaceChildren(link);
 
     if (copyBtn && navigator.clipboard) {
+      const [copy, copied, failed] = (copyBtn.dataset.copyWords ?? 'Copy|Copied|Copy failed').split('|');
       copyBtn.hidden = false;
       copyBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(address);
-          copyBtn.textContent = 'Copied';
+          copyBtn.textContent = copied;
         } catch {
-          copyBtn.textContent = 'Copy failed';
+          copyBtn.textContent = failed;
         }
-        window.setTimeout(() => (copyBtn.textContent = 'Copy'), 1800);
+        window.setTimeout(() => (copyBtn.textContent = copy), 1800);
       });
     }
   }

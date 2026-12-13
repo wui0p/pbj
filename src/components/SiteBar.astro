@@ -1,7 +1,8 @@
 ---
 import Logo from './Logo.astro';
-import { CATEGORIES, CATEGORY_SLUGS, type CategorySlug } from '../consts';
-import { categoryUrl, url } from '../utils';
+import { CATEGORY_SLUGS, categoryText, type CategorySlug } from '../consts';
+import { categoryUrl, lurl } from '../utils';
+import { getLang, ui } from '../i18n';
 
 interface Props {
   /** home page: fixed bar that only shows from the message section (#about) down */
@@ -12,6 +13,9 @@ interface Props {
 }
 
 const { floating = false, current, infoHref = '#information' } = Astro.props;
+// on the Chinese copy (/zh/) the links stay on /zh/; the words are English on both (ENG / 中文 is on the hero)
+const lang = getLang(Astro.url);
+const t = ui(lang);
 ---
 
 <header
@@ -20,7 +24,7 @@ const { floating = false, current, infoHref = '#information' } = Astro.props;
   data-sitebar-sticky={floating ? undefined : ''}
 >
   <div class="wrap sitebar__inner">
-    <a class="sitebar__home" href={url('/')} aria-label="Jeffrey Wu — home">
+    <a class="sitebar__home" href={lurl('/', lang)} aria-label={t.home}>
       <Logo class="sitebar__logo" />
     </a>
     {
@@ -30,24 +34,24 @@ const { floating = false, current, infoHref = '#information' } = Astro.props;
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 5v13.5M6 12.5l6 6 6-6" />
           </svg>
-          <span class="sitebar__skip-text">Skip to the Menu</span>
+          <span class="sitebar__skip-text">{t.skipToMenu}</span>
         </a>
       )
     }
-    <nav aria-label="Categories">
+    <nav aria-label={t.categories}>
       <ul class="sitebar__nav">
         {
           CATEGORY_SLUGS.map((slug) => (
             <li>
-              <a href={categoryUrl(slug)} aria-current={slug === current ? 'page' : undefined}>
-                {CATEGORIES[slug].label}
+              <a href={categoryUrl(slug, lang)} aria-current={slug === current ? 'page' : undefined}>
+                {categoryText(slug, lang).label}
               </a>
             </li>
           ))
         }
         <li>
           <!-- jumps to the Information section at the very end of the page -->
-          <a class="sitebar__info" href={infoHref} aria-label="Information">
+          <a class="sitebar__info" href={infoHref} aria-label={t.information}>
             <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
               <path
                 fill-rule="evenodd"

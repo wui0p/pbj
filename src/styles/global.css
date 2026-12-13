@@ -79,8 +79,34 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:lang(zh-Hant) {
+/* :where() keeps these as light as the plain :lang(zh-Hant) rule they replace, so the English site is unchanged */
+:where(html:not(.zh-copy)) :lang(zh-Hant) {
   font-family: 'Noto Sans TC', var(--font-sans);
+  line-height: 1.85;
+}
+
+/* PBJ Round: jf open huninn 粉圓 (justfont, SIL OFL 1.1, licence in src/assets/fonts/OFL.txt), trimmed to the
+   Chinese characters the site uses and renamed, as the licence asks, by tools/make_zh_font.py. Run that again after
+   changing any Chinese text. Only Chinese characters and punctuation come from it. */
+@font-face {
+  font-family: 'PBJ Round';
+  src: url('../assets/fonts/pbj-round.woff') format('woff');
+  /* one weight only: declared as 400 so the browser thickens it for bold text (headings, Misc questions) */
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF, U+00B7, U+2014-2015, U+2018-2019, U+201C-201D,
+    U+2026-2027;
+}
+
+/* The Chinese copy (/zh/): only the descriptions are Chinese. Their Chinese characters use the rounded, friendly
+   PBJ Round (a trimmed jf open huninn 粉圓, see @font-face) while Latin letters and digits keep Inter / Tinos, and each
+   element keeps its own font (sans or serif) for the English around it. */
+html.zh-copy {
+  --font-display: 'Tinos', 'PBJ Round', 'Noto Serif TC', 'Times New Roman', serif;
+  --font-sans: 'Inter', 'PBJ Round', 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:where(html.zh-copy) :lang(zh-Hant):where(:not(.heading)) {
   line-height: 1.85;
 }
 

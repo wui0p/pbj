@@ -4,8 +4,9 @@
 // highlighted, with its big headings under it ("On this page"); the page behind dims. "← RESEARCH" goes back to
 // the category page.
 import type { MarkdownHeading } from 'astro';
-import { CATEGORIES, SECTIONS, type CategorySlug } from '../consts';
-import { UNDER_CONSTRUCTION, bySectionOrder, categoryUrl, itemHref, langOf, linkKind, metaText, type Post } from '../utils';
+import { SECTIONS, categoryText, sectionLabel, type CategorySlug } from '../consts';
+import { bySectionOrder, categoryUrl, itemHref, langOf, linkKind, linkKindText, metaText, underConstruction, type Post } from '../utils';
+import { getLang } from '../i18n';
 
 interface Props {
   category: CategorySlug;
@@ -18,13 +19,17 @@ interface Props {
   headings: MarkdownHeading[];
 }
 
+// in Chinese, the panel's words and the posts' names are Chinese (the posts come already translated); the current
+// post's headings are its own, so they stay English
 const { category, posts, current, headings } = Astro.props;
-const { label } = CATEGORIES[category];
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
+const { label } = categoryText(category, lang);
 
 // grouped like the category page; anything without a known section goes in one unnamed group at the end
 const known = new Set(SECTIONS[category].map((s) => s.id));
 const groups = [
-  ...SECTIONS[category].map((s) => ({ label: s.label, posts: posts.filter((p) => p.data.section === s.id) })),
+  ...SECTIONS[category].map((s) => ({ label: sectionLabel(s, lang), posts: posts.filter((p) => p.data.section === s.id) })),
   { label: '', posts: posts.filter((p) => !p.data.section || !known.has(p.data.section)) },
 ]
   .map((g) => ({ ...g, posts: [...g.posts].sort(bySectionOrder) }))
@@ -53,7 +58,7 @@ const toc = h2.length >= 2 ? h2 : headings.filter((h) => h.depth === 3);
   <div class="drawer-scrim" data-drawer-scrim></div>
 
   <nav class="drawer" id="post-drawer" aria-label={`${label} posts`} data-drawer inert>
-    <a class="drawer__back" href={categoryUrl(category)}>
+    <a class="drawer__back" href={categoryUrl(category, lang)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5M11 6l-6 6 6 6"></path></svg>
       <span class="drawer__back-text">{label}</span>
     </a>
@@ -65,10 +70,10 @@ const toc = h2.length >= 2 ? h2 : headings.filter((h) => h.depth === 3);
           <ul class="drawer__list">
             {g.posts.map((p) => {
               const isCurrent = p.id === current.id;
-              const { href, external } = itemHref(p);
+              const { href, external } = itemHref(p, lang);
               // an outside link (e.g. GitHub) says where it goes after its date
               const kind = external ? linkKind(p) : undefined;
-              const meta = [metaText(p), kind].filter(Boolean).join(' · ');
+              const meta = [metaText(p, lang), kind && linkKindText(kind, lang)].filter(Boolean).join(' · ');
               const soon = p.data.placeholder;
               // a placeholder is listed but can't be opened yet; it says so on hover
               const Tag = soon ? 'div' : 'a';
@@ -90,7 +95,7 @@ const toc = h2.length >= 2 ? h2 : headings.filter((h) => h.depth === 3);
                     {meta && <span class="drawer__meta">{meta}</span>}
                     {soon && (
                       <span class="soon__note" id={`${p.id}-drawer-soon`} role="tooltip">
-                        {UNDER_CONSTRUCTION}
+                        {underConstruction(lang)}
                       </span>
                     )}
                   </Tag>

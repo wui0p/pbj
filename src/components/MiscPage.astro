@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import BackLink from './BackLink.astro';
 import mondrian from '../assets/misc/mondrian.jpg';
+import { getLang, ui } from '../i18n';
 
 // Misc: Mondrian against the left wall with MISC. in white on its red square, the
 // two lines beside it, then the questions. Each answer stays hidden until its question is clicked.
@@ -11,10 +12,17 @@ interface Props {
 }
 
 const { backHref } = Astro.props;
+// on the Chinese copy each question and its answer come from src/content/zh/misc/<id>.md; the captions and the
+// two big lines stay English (the painting's hover note is Chinese)
+const lang = getLang(Astro.url);
+const zh = lang === 'zh';
 const questions = await Promise.all(
   (await getCollection('misc'))
     .sort((a, b) => a.data.order - b.data.order)
-    .map(async (q) => ({ ...q, Content: (await render(q)).Content })),
+    .map(async (q) => {
+      const t = zh ? await getEntry('zhMisc', q.id) : undefined;
+      return { ...q, zhQuestion: t?.data.question, Content: (await render(t ?? q)).Content };
+    }),
 );
 ---
 
@@ -34,7 +42,9 @@ const questions = await Promise.all(
     <div class="misc__side">
       <p
         class="art-caption misc__caption"
-        data-note="This is one of my high school friends’ favorite paintings. I enjoy this abstract painting because of how clean and quiet it feels. It is simple, but it still consists of different colors that find a balance. Just like a human—a life."
+        data-note={zh
+          ? "這是我一位高中朋友最喜歡的畫之一。我喜歡這幅抽象畫，因為它給人乾淨又安靜的感覺。它很簡單，卻由不同的顏色組成，並且找到了平衡。就像一個人——一段人生。"
+          : "This is one of my high school friends’ favorite paintings. I enjoy this abstract painting because of how clean and quiet it feels. It is simple, but it still consists of different colors that find a balance. Just like a human—a life."}
       >
         * Piet Mondrian, <em>Composition with Red, Blue and Yellow</em>, 1930
       </p>
@@ -46,12 +56,12 @@ const questions = await Promise.all(
   </div>
 
   <div class="wrap misc__list">
-    <BackLink href={backHref} label="Main page" class="misc__back" />
+    <BackLink href={backHref} label={ui(lang).mainPage} class="misc__back" />
     {
-      questions.map(({ id, data, Content }) => (
+      questions.map(({ id, data, zhQuestion, Content }) => (
         <details class="qa" id={id}>
           <summary class="qa__q">
-            <h2 class="heading qa__text">{data.question}</h2>
+            <h2 class="heading qa__text" lang={zhQuestion ? "zh-Hant-TW" : undefined}>{zhQuestion ?? data.question}</h2>
             <svg class="qa__arrow" viewBox="0 0 32 20" aria-hidden="true" focusable="false">
               <path d="M0 0h9.5L16 7.5 22.5 0H32L16 20Z" />
             </svg>
@@ -63,7 +73,7 @@ const questions = await Promise.all(
                 {data.photoCaption && <figcaption class="art-caption">* {data.photoCaption}</figcaption>}
               </figure>
             )}
-            <div class="qa__text-body">
+            <div class="qa__text-body" lang={zh ? "zh-Hant-TW" : undefined}>
               <Content />
             </div>
             {data.photo && data.photoAt === 'below' && (

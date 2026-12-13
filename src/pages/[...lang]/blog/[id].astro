@@ -1,14 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import Page from '../../layouts/Page.astro';
-import PostDrawer from '../../components/PostDrawer.astro';
-import Albums from '../../components/Albums.astro';
-import Series from '../../components/Series.astro';
-import BackLink from '../../components/BackLink.astro';
-import { SECTIONS } from '../../consts';
+import Page from '../../../layouts/Page.astro';
+import PostDrawer from '../../../components/PostDrawer.astro';
+import Albums from '../../../components/Albums.astro';
+import Series from '../../../components/Series.astro';
+import BackLink from '../../../components/BackLink.astro';
+import { SECTIONS } from '../../../consts';
+import { langParams, ui, type Lang } from '../../../i18n';
 import {
-  UNDER_CONSTRUCTION,
+  underConstruction,
   categoryLabel,
   categoryUrl,
   dateText,
@@ -20,35 +21,52 @@ import {
   readingOrder,
   sidebarOrder,
   type Post,
-} from '../../utils';
+} from '../../../utils';
 
+// /blog/<id>/ and /zh/blog/<id>/. The post itself is never translated: on /zh/ it is the same English post, with
+// the page around it (top bar, back link, side bar, Previous / Next) in Chinese.
 export async function getStaticPaths() {
-  const all = await getPosts();
-  // only real posts get a page (not outside links, button blocks, pop-up jobs or placeholders);
-  // a trip's page is its board instead (src/pages/trip/[trip].astro)
-  return all.filter((p) => hasPage(p) && !p.data.trip).map((post) => {
-    // Previous / Next follow the category page's own order (sections, pinned first, newest), worked out
-    // from the posts themselves at every build, so a new post slots in by itself. Placeholders and outside
-    // links (PDF / Folder / GitHub) are jumped over.
-    const order = readingOrder(post.data.category, all);
-    const i = order.findIndex((p) => p.id === post.id);
-    return {
-      params: { id: post.id },
-      // the side bar also lists outside-link blocks marked `sidebar` (they aren't in Previous / Next)
-      props: { post, siblings: sidebarOrder(post.data.category, all), prev: order[i - 1], next: order[i + 1] },
-    };
-  });
+  const english = await getPosts();
+  const paths = [];
+  for (const { lang, code } of langParams()) {
+    // the other posts' names (side bar, Previous / Next) in this page's language
+    const all = await getPosts(code);
+    // only real posts get a page (not outside links, button blocks, pop-up jobs or placeholders);
+    // a trip's page is its board instead (src/pages/[...lang]/trip/[trip].astro)
+    for (const post of english.filter((p) => hasPage(p) && !p.data.trip)) {
+      // Previous / Next follow the category page's own order (sections, pinned first, newest), worked out
+      // from the posts themselves at every build, so a new post slots in by itself. Placeholders and outside
+      // links (PDF / Folder / GitHub) are jumped over.
+      const order = readingOrder(post.data.category, all);
+      const i = order.findIndex((p) => p.id === post.id);
+      paths.push({
+        params: { lang, id: post.id },
+        // the side bar also lists outside-link blocks marked `sidebar` (they aren't in Previous / Next)
+        props: {
+          post,
+          lang: code,
+          siblings: sidebarOrder(post.data.category, all),
+          prev: order[i - 1],
+          next: order[i + 1],
+        },
+      });
+    }
+  }
+  return paths;
 }
 
 interface Props {
+  /** always the English post */
   post: Post;
+  lang: Lang;
   /** the category's posts in reading order (for the side bar) */
   siblings: Post[];
   prev?: Post;
   next?: Post;
 }
 
-const { post, siblings, prev, next } = Astro.props;
+const { post, lang: pageLang, siblings, prev, next } = Astro.props;
+const zh = pageLang === 'zh';
 const { Content, headings } = await render(post);
 const { title, date, category, summary, label, cover, albums, series, layout } = post.data;
 const lang = langOf(title);
@@ -58,13 +76,14 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
 ---
 
 <Page title={title} description={summary} current={category}>
+  <!-- the post itself stays English on the Chinese pages -->
   <PostDrawer slot="aside" category={category} posts={siblings} current={post} headings={headings} />
   <article class:list={['post', { 'post--wide': albums, 'post--news': news }]} lang={lang}>
     <header class="post__head">
       <!-- "← THOUGHTS" etc.: back to the section (category page) this post belongs to -->
-      <BackLink href={categoryUrl(category)} label={categoryLabel(category)} class="post__back-link" />
+      <BackLink href={categoryUrl(category, pageLang)} label={categoryLabel(category, pageLang)} class="post__back-link" />
       <p class="eyebrow">
-        {news && sectionLabel ? sectionLabel : <a href={categoryUrl(category)}>{categoryLabel(category)}</a>}
+        {news && sectionLabel ? sectionLabel : <a href={categoryUrl(category, pageLang)}>{categoryLabel(category)}</a>}
         {date && (
           <>
             {' · '}
@@ -92,7 +111,10 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
       <Content />
     </div>
 
-    <nav class="post__nav" aria-label={`More in ${categoryLabel(category)}`}>
+    <nav
+      class="post__nav"
+      aria-label={`More in ${categoryLabel(category)}`}
+    >
       {
         [
           { p: prev, dir: 'prev', label: '← Previous' },
@@ -111,13 +133,13 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
               <span class="eyebrow">{arrow}</span>
               <span>{p.data.title}</span>
               <span class="soon__note" id={`nav-${dir}-soon`} role="tooltip">
-                {UNDER_CONSTRUCTION}
+                {underConstruction(pageLang)}
               </span>
             </div>
           ) : (
             <a
               class:list={['post__nav-link', { 'post__nav-link--next': dir === 'next' }]}
-              href={postUrl(p)}
+              href={postUrl(p, pageLang)}
               lang={langOf(p.data.title)}
             >
               <span class="eyebrow">{arrow}</span>
@@ -128,7 +150,9 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
       }
     </nav>
     <p class="post__back">
-      <a href={categoryUrl(category)}>All {categoryLabel(category)} posts</a>
+      <a href={categoryUrl(category, pageLang)}
+        >{`All ${categoryLabel(category)} posts`}</a
+      >
     </p>
   </article>
 </Page>

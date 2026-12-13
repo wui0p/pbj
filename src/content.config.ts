@@ -168,4 +168,20 @@ const misc = defineCollection({
     }),
 });
 
-export const collections = { blog, misc };
+// The Chinese copy (/zh/): only the descriptions. A block's summary (and a teaching job's text, as the body) …
+const zhBlog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/zh/blog' }),
+  schema: z.object({
+    summary: z.string().optional(),
+  }),
+});
+
+// … and a Misc question and its answer (the body).
+const zhMisc = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/zh/misc' }),
+  schema: z.object({
+    question: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, misc, zhBlog, zhMisc };

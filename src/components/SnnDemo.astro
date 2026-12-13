@@ -1,6 +1,7 @@
 ---
 import BlockButtons from './BlockButtons.astro';
 import { url } from '../utils';
+import { getLang } from '../i18n';
 
 interface Props {
   /** the capstone block's buttons (View documents, View code on GitHub), shown in the demo too */
@@ -14,6 +15,9 @@ interface Props {
 }
 
 const { buttons = [] } = Astro.props;
+// on the Chinese copy only the demo's descriptions are Chinese: the two intro paragraphs and each brain part's
+// explanation (its script checks the zh-copy class on <html>); names, buttons and numbers stay English
+const zh = getLang(Astro.url) === 'zh';
 
 // Order and names as in the board's demo app (encoder-structure).
 const modes = [
@@ -38,8 +42,20 @@ const nodes = [
   <div class="wrap">
     <div class="snn__top">
       <div class="snn__intro">
-        <p class="eyebrow">Capstone project · Lab EE612</p>
-        <h2 class="heading snn__heading" id="snn-heading">SNN Accelerator</h2>
+        <p class="eyebrow">{'Capstone project · Lab EE612'}</p>
+        <h2 class="heading snn__heading" id="snn-heading">{'SNN Accelerator'}</h2>
+        {zh ? (
+          <>
+            <p class="snn__lede" lang="zh-Hant-TW">
+              我的專題是一個用 SystemVerilog 撰寫、運行在 PYNQ-Z2 上的脈衝神經網路加速器。在這個網站上，它是以軟體模擬執行，而不是真正的
+              RTL，結構也比較簡化。
+            </p>
+            <p class="snn__lede" lang="zh-Hant-TW">
+              畫一個數字，看看一個簡單的大腦模擬怎麼讀懂它。眼睛看到你的畫，產生神經脈衝（spike），把它們傳過兩層神經元處理，最後給出它的猜測。
+            </p>
+          </>
+        ) : (
+        <>
         <p class="snn__lede">
           My capstone is a spiking neural network accelerator written in SystemVerilog for the PYNQ-Z2. On this
           website, it runs as a software simulation rather than true RTL and is structurally simpler.
@@ -48,9 +64,11 @@ const nodes = [
           Draw a digit and watch a simple brain simulation read it. The eyes see your drawing, create nerve impulses
           (spikes), pass them through two layers of neurons to process them, and at the end, it gives us its guess.
         </p>
+        </>
+        )}
         {buttons.length > 0 && <BlockButtons buttons={buttons} idPrefix="snn-demo" class="snn__buttons" />}
       </div>
-      <button type="button" class="snn__close" data-demo-close aria-label="Close the demo">
+      <button type="button" class="snn__close" data-demo-close aria-label={"Close the demo"}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
     </div>
@@ -59,16 +77,16 @@ const nodes = [
       <div class="flow">
         <!-- 1. draw -->
         <div class="flow__in">
-          <p class="lab__label">Draw a digit</p>
+          <p class="lab__label">{"Draw a digit"}</p>
           <div class="pad">
-            <canvas class="pad__canvas" width="280" height="280" data-pad aria-label="Drawing area for a digit"
+            <canvas class="pad__canvas" width="280" height="280" data-pad aria-label={"Drawing area for a digit"}
             ></canvas>
             <span class="pad__guide" aria-hidden="true"></span>
-            <span class="pad__hint" data-hint>Draw here</span>
+            <span class="pad__hint" data-hint>{"Draw here"}</span>
           </div>
           <div class="lab__buttons">
-            <button type="button" class="btn" data-test>Test digit</button>
-            <button type="button" class="btn btn--quiet" data-clear>Clear</button>
+            <button type="button" class="btn" data-test>{"Test digit"}</button>
+            <button type="button" class="btn btn--quiet" data-clear>{"Clear"}</button>
           </div>
         </div>
 
@@ -131,17 +149,17 @@ const nodes = [
               ))
             }
           </div>
-          <p class="flow__hint">Click a part of the brain to look inside.</p>
+          <p class="flow__hint">{"Click a part of the brain to look inside."}</p>
         </div>
 
         <!-- 3. the answer -->
         <div class="flow__out">
           <div class="answer" aria-live="polite">
-            <p class="lab__label">Predicted digit</p>
+            <p class="lab__label">{"Predicted digit"}</p>
             <p class="answer__cls" data-cls>–</p>
             <p class="answer__line" data-ts></p>
             <p class="answer__line" data-lat></p>
-            <p class="lab__small" data-note>Loading…</p>
+            <p class="lab__small" data-note>{"Loading…"}</p>
           </div>
         </div>
       </div>
@@ -149,7 +167,7 @@ const nodes = [
       <!-- the part you clicked opens here -->
       <!-- the four modes, in a column beside the panel of the brain part you picked -->
       <div class="lab__bottom">
-        <div class="lab__modes" role="radiogroup" aria-label="Encoder and network mode">
+        <div class="lab__modes" role="radiogroup" aria-label={"Encoder and network mode"}>
           {
             modes.map((m, i) => (
               <button type="button" class="mode" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-mode={m.id}>
@@ -173,7 +191,48 @@ const nodes = [
   type Cycles = Record<string, Record<string, number>>;
   type Part = 'input' | 'l1' | 'l2' | 'out';
 
-  const PARTS: Record<Part, { title: string; about: string }> = {
+  // on the Chinese copy (the zh-copy class on <html>) only each part's explanation is Chinese
+  const ZH = document.documentElement.classList.contains('zh-copy');
+  // the words the script writes (English on both copies)
+  const W = {
+        prompt: '“DRAW A DIGIT OR PRESS TEST DIGIT”',
+        loading: 'Loading…',
+        loadFail: (m: string) => `Couldn't load the weights (${m}).`,
+        onFpga: (us: string) => `${us} µs on the FPGA`,
+        steps: (ts: number, T: number) => `${ts} of ${T} timesteps`,
+        stepSpikes: (t: number, n: number) => `Timestep ${t} · ${n} spikes`,
+        prevCh: 'Previous channel',
+        nextCh: 'Next channel',
+        chOf: (c: number, n: number) => `channel ${c} / ${n}`,
+        channel: 'Channel',
+        chSpikes: (n: number) => `${n} spikes in this channel`,
+        timestep: 'Timestep',
+        timestepN: (t: number) => `Timestep ${t}`,
+        cell: (d: number, t: number, fired: boolean) => `Neuron ${d}, timestep ${t}: ${fired ? 'fired' : 'quiet'}`,
+        legend: 'Rows: neurons 0–9 · columns: timesteps',
+  };
+
+  const PARTS_ZH: Record<Part, { title: string; about: string }> = {
+    input: {
+      title: 'Input · the eyes',
+      about: '圖片會被轉換成脈衝。每一格是一個時間步，每一個黃點都是你神經元裡的一次脈衝。',
+    },
+    l1: {
+      title: 'Layer 1 · thinking',
+      about:
+        '每個通道都在尋找自己的圖樣，就像你的大腦在解決問題時，把訊號傳給相對應的神經元。雖然看起來很亂，但它們全都是協調好的。',
+    },
+    l2: {
+      title: 'Layer 2 · thinking',
+      about: '每個通道把第一層的圖樣組合成更大的畫面。',
+    },
+    out: {
+      title: 'Output · the answer',
+      about: '十個神經元，每個數字一個。哪個數字的神經元發放，哪個數字就贏。',
+    },
+  };
+
+  const PARTS_EN: Record<Part, { title: string; about: string }> = {
     input: {
       title: 'Input · the eyes',
       about:
@@ -193,6 +252,7 @@ const nodes = [
       about: 'Ten neurons, one for each digit. The digit whose neuron fires wins.',
     },
   };
+  const PARTS = ZH ? PARTS_ZH : PARTS_EN;
 
   const root = document.querySelector<HTMLElement>('[data-snn]');
   if (root) init(root);
@@ -236,7 +296,7 @@ const nodes = [
           else compute();
         })
         .catch((e) => {
-          setText('[data-note]', `Couldn't load the weights (${e.message}).`);
+          setText('[data-note]', W.loadFail(e.message));
         }));
 
     // only download the ~200 KB of weights when the demo is near the screen
@@ -446,12 +506,12 @@ const nodes = [
 
     function latency(r: RunResult): string {
       const cyc = (meta.cycles as Cycles)[r.mode] ?? {};
-      if (cyc[r.ts]) return `${(cyc[r.ts] / 100).toFixed(1)} µs on the FPGA`;
+      if (cyc[r.ts]) return W.onFpga((cyc[r.ts] / 100).toFixed(1));
       const known = Object.keys(cyc).map(Number);
       if (!known.length) return '';
       const near = known.reduce((a, b) => (Math.abs(b - r.ts) < Math.abs(a - r.ts) ? b : a));
       const step = r.mode === 'RATE' || r.mode === 'DELTA_RATE' ? 9017 : 9591;
-      return `≈ ${((cyc[near] + (r.ts - near) * step) / 100).toFixed(0)} µs on the FPGA`;
+      return `≈ ${W.onFpga(((cyc[near] + (r.ts - near) * step) / 100).toFixed(0))}`;
     }
 
     function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
@@ -465,7 +525,7 @@ const nodes = [
       const r = result;
       if (r) {
         setText('[data-cls]', String(r.cls));
-        setText('[data-ts]', `${r.ts} of ${r.T} timesteps`);
+        setText('[data-ts]', W.steps(r.ts, r.T));
         setText('[data-lat]', latency(r));
         setText('[data-note]', '');
         $('[data-note]').classList.remove('lab__prompt');
@@ -475,7 +535,7 @@ const nodes = [
         setText('[data-cls]', '–');
         setText('[data-ts]', '');
         setText('[data-lat]', '');
-        setText('[data-note]', model ? '“DRAW A DIGIT OR PRESS TEST DIGIT”' : 'Loading…');
+        setText('[data-note]', model ? W.prompt : W.loading);
       }
       renderDetail(false);
     }
@@ -485,17 +545,22 @@ const nodes = [
       nodeBtns.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.node === open)));
       const r = result;
       const part = PARTS[open];
+      const about = () => {
+        const p = el('p', 'detail__about', part.about);
+        if (ZH) p.lang = 'zh-Hant-TW';
+        return p;
+      };
       const head = el('div', 'detail__head');
       head.append(el('h3', 'detail__title', part.title));
       if (!r) {
         // nothing to show yet: the panel stays, with a hint
         detail.replaceChildren(
           head,
-          el('p', 'detail__about', part.about),
+          about(),
           el(
             'p',
             model ? 'detail__empty detail__prompt' : 'detail__empty',
-            model ? '“DRAW A DIGIT OR PRESS TEST DIGIT”' : 'Loading…',
+            model ? W.prompt : W.loading,
           ),
         );
         return;
@@ -510,7 +575,7 @@ const nodes = [
         for (let t = 0; t < T; t++) {
           const fig = el('figure', 'step');
           fig.append(spikeMap(r.input[t], 0, 28, 'map--in'));
-          fig.append(el('figcaption', '', `Timestep ${t + 1} · ${count(r.input[t])} spikes`));
+          fig.append(el('figcaption', '', W.stepSpikes(t + 1, count(r.input[t]))));
           row.append(fig);
         }
         body.append(row);
@@ -528,25 +593,25 @@ const nodes = [
         prev.dataset.act = next.dataset.act = 'ch';
         prev.dataset.dir = '-1';
         next.dataset.dir = '1';
-        prev.setAttribute('aria-label', 'Previous channel');
-        next.setAttribute('aria-label', 'Next channel');
-        pager.append(prev, el('span', '', `channel ${ch + 1} / ${chans}`), next);
-        ctrl.append(el('p', 'lab__label', 'Channel'), pager);
-        ctrl.append(el('p', 'layer__count', `${count(data, ch * size, size)} spikes in this channel`));
+        prev.setAttribute('aria-label', W.prevCh);
+        next.setAttribute('aria-label', W.nextCh);
+        pager.append(prev, el('span', '', W.chOf(ch + 1, chans)), next);
+        ctrl.append(el('p', 'lab__label', W.channel), pager);
+        ctrl.append(el('p', 'layer__count', W.chSpikes(count(data, ch * size, size))));
         // small timestep chooser: 1 2 3 4 5 (or 1 2 3)
         const ts = el('div', 'chips');
         ts.setAttribute('role', 'group');
-        ts.setAttribute('aria-label', 'Timestep');
+        ts.setAttribute('aria-label', W.timestep);
         for (let t = 0; t < T; t++) {
           const c = el('button', 'chip', String(t + 1));
           c.type = 'button';
           c.dataset.act = 't';
           c.dataset.t = String(t);
           c.setAttribute('aria-pressed', String(t === selT));
-          c.setAttribute('aria-label', `Timestep ${t + 1}`);
+          c.setAttribute('aria-label', W.timestepN(t + 1));
           ts.append(c);
         }
-        ctrl.append(el('p', 'lab__label', 'Timestep'), ts);
+        ctrl.append(el('p', 'lab__label', W.timestep), ts);
         const wrap = el('div', 'layer');
         wrap.append(spikeMap(data, ch * size, isL1 ? 14 : 7, isL1 ? 'map--l1' : 'map--l2'), ctrl);
         body.append(wrap);
@@ -562,15 +627,15 @@ const nodes = [
             const fired = !!r.out[t][d];
             const c = el('span', 'raster__cell' + (fired ? ' is-spike' : ''));
             c.style.setProperty('--i', String(t));
-            c.title = `Neuron ${d}, timestep ${t + 1}: ${fired ? 'fired' : 'quiet'}`;
+            c.title = W.cell(d, t + 1, fired);
             grid.append(c);
           }
         }
-        const legend = el('p', 'raster__legend', 'Rows: neurons 0–9 · columns: timesteps');
+        const legend = el('p', 'raster__legend', W.legend);
         body.append(grid, legend);
       }
 
-      detail.replaceChildren(head, el('p', 'detail__about', part.about), body);
+      detail.replaceChildren(head, about(), body);
       detail.hidden = false;
       if (pop) {
         detail.classList.remove('is-pop');
