@@ -21,7 +21,9 @@ On the evening of October 6, 2026, OpenAI opened a public GitHub repository and 
 ## What the mathematicians said
 
 <figure class="post-figure post-figure--right">
-  <img src="terence-tao.jpg" alt="Terence Tao speaking into a microphone at a fireside chat" width="560" height="746" loading="lazy" />
+
+![Terence Tao speaking into a microphone at a fireside chat](./terence-tao.jpg)
+
   <figcaption>Terence Tao at IPAM’s Fireside Chat, March 2026. Photo: <a href="https://commons.wikimedia.org/wiki/File:Terence_Tao_at_IPAM%27s_Fireside_Chat_2026_(50m16s)_(cropped).jpg">Institute for Pure &amp; Applied Mathematics</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
 </figure>
 

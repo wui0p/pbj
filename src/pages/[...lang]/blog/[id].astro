@@ -351,6 +351,11 @@ const sectionLabel = SECTIONS[category].find((s) => s.id === post.data.section)?
     height: auto;
   }
 
+  /* the photo is written as a Markdown image (so it works on /zh/ too), which comes wrapped in a paragraph */
+  .prose :global(.post-figure > p) {
+    margin: 0;
+  }
+
   .prose :global(.post-figure figcaption) {
     margin-top: 0.5em;
     font-size: 0.82rem;

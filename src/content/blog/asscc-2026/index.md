@@ -16,7 +16,9 @@ _A-SSCC 2026 banner, from the conference website (a-sscc2026.org)_
 The 2026 IEEE Asian Solid-State Circuits Conference (A-SSCC) came to Taichung this November, and it was my first time attending a conference. I focus on digital IC design, but I want to move into mixed-signal design, merging analog with what I know of digital, to improve my overall skill set and toolbox. So when one of my NCHU professors suggested that I attend as a senior undergraduate, I applied right away with my friends, who also got the news.
 
 <figure class="post-figure post-figure--right">
-  <img src="at-the-sign.jpg" alt="Me standing in front of the A-SSCC 2026 sign, wearing the conference badge" width="705" height="529" loading="lazy" />
+
+![Me standing in front of the A-SSCC 2026 sign, wearing the conference badge](./at-the-sign.jpg)
+
   <figcaption>A-SSCC 2026 at the Lin Hotel, Taichung</figcaption>
 </figure>
 
@@ -35,7 +37,9 @@ During the panel discussion, someone asked how the panelists chose between indus
 As a follow-up, I asked, “What experience or insight did you bring from industry when you moved back to academia?” I was curious because I also plan to work in industry first, and then go back to pursue a PhD, so that I can teach and give back to the academic community. They said that in industry, a design is tested across thousands of cases, checking every corner and every possible working condition, like temperature. In academia, there is less testing; you mainly need to make sure the design works well enough to publish. It was a very interesting answer to hear.
 
 <figure class="post-figure post-figure--right">
-  <img src="bento.jpg" alt="A black and red bento box with roast duck and rice, sliced chicken, char siu, greens and a cucumber salad" width="700" height="525" loading="lazy" />
+
+![A black and red bento box with roast duck and rice, sliced chicken, char siu, greens and a cucumber salad](./bento.jpg)
+
   <figcaption>The bento box that was given at the conference</figcaption>
 </figure>
 
