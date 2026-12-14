@@ -74,6 +74,23 @@ const switchTo = [
           </>
         ))
       }
+      {
+        // English home page only: a small bubble over 中文 for visitors whose browser is set to Chinese
+        // (shown by the script below; hidden for everyone else, and once they've opened the Chinese version)
+        lang === 'en' && (
+          <a
+            class="hero__hint"
+            href={otherLangPath(Astro.url, 'zh')}
+            hreflang="zh-Hant-TW"
+            lang="zh-Hant-TW"
+            data-lang-switch
+            data-zh-hint
+            hidden
+          >
+            有中文版
+          </a>
+        )
+      }
     </p>
   </div>
 
@@ -99,6 +116,33 @@ const switchTo = [
 
   // ENG / 中文 opens the other language's home page, with anything you had open still open (src/langSwitch.ts)
   initLangSwitch();
+
+  // 有中文版: only for browsers set to Chinese (zh, zh-TW, zh-CN, ...), and only until they've opened the Chinese
+  // version during this visit. No redirect: they choose.
+  const hint = document.querySelector<HTMLAnchorElement>('[data-zh-hint]');
+  const HINT_SEEN = 'pbj:zh-hint-seen';
+  const readsChinese = (navigator.languages?.length ? navigator.languages : [navigator.language]).some((l) =>
+    /^zh\b/i.test(l),
+  );
+  let hintSeen = false;
+  try {
+    hintSeen = sessionStorage.getItem(HINT_SEEN) === '1';
+  } catch {
+    /* storage blocked: just show it */
+  }
+  if (hint && readsChinese && !hintSeen) {
+    hint.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => hint.classList.add('is-shown')));
+  }
+  document.querySelectorAll('[data-lang-switch]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        if (a.getAttribute('hreflang') !== 'en') sessionStorage.setItem(HINT_SEEN, '1');
+      } catch {
+        /* nothing to remember */
+      }
+    }),
+  );
 
   // Fit the title's viewBox to the actual ink bounds of "JEFFREY WU" (same font as
   // PORTFOLIO & BLOGS), so the stretched letters touch the edges of their box exactly.
@@ -213,7 +257,8 @@ const switchTo = [
     display: flex;
     align-items: baseline;
     gap: 0.45em;
-    font-size: clamp(1.3rem, calc(var(--fw) * 0.034), 2.1rem);
+    --lang-fs: clamp(1.3rem, calc(var(--fw) * 0.034), 2.1rem);
+    font-size: var(--lang-fs);
     font-weight: 800;
     letter-spacing: 0.05em;
     line-height: 1.2;
@@ -247,6 +292,81 @@ const switchTo = [
 
   .hero__lang-opt.is-current {
     border-bottom-color: var(--butter);
+  }
+
+  /* 有中文版: a small paper bubble (thin ink ring, like View documents' list) just above ENG / 中文, its tail pointing
+     down at 中文; it fades in, and turns butter on hover */
+  .hero__hint {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 12px);
+    padding: 5px 12px 6px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    color: var(--ink);
+    font-family: 'Inter', 'PBJ Round', 'Noto Sans TC', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(5px);
+    transition:
+      opacity 0.5s var(--ease) 0.6s,
+      transform 0.5s var(--ease) 0.6s,
+      background-color 0.2s var(--ease);
+  }
+
+  .hero__hint[hidden] {
+    display: none;
+  }
+
+  .hero__hint.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* the tail: an ink triangle with a smaller paper one inside it */
+  .hero__hint::before,
+  .hero__hint::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    border-style: solid;
+    border-color: var(--ink) transparent transparent;
+  }
+
+  /* the tail's tip sits over the middle of 中文, about 1.09 x the switch's text size in from its right edge */
+  .hero__hint::before {
+    right: calc(var(--lang-fs) * 1.093 - 6px);
+    border-width: 9px 8px 0;
+  }
+
+  .hero__hint::after {
+    right: calc(var(--lang-fs) * 1.093 - 3px);
+    margin-top: -1px;
+    border-width: 6px 5px 0;
+    border-top-color: var(--paper);
+    transition: border-color 0.2s var(--ease);
+  }
+
+  .hero__hint:hover,
+  .hero__hint:focus-visible {
+    background: var(--butter);
+  }
+
+  .hero__hint:hover::after,
+  .hero__hint:focus-visible::after {
+    border-top-color: var(--butter);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__hint {
+      transform: none;
+    }
   }
 
   .hero__lang-sep {
