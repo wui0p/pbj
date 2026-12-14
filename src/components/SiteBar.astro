@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { CATEGORY_SLUGS, categoryText, type CategorySlug } from '../consts';
+import { CATEGORY_SLUGS, navLabel, type CategorySlug } from '../consts';
 import { categoryUrl, lurl } from '../utils';
 import { getLang, ui } from '../i18n';
 
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { floating = false, current, infoHref = '#information' } = Astro.props;
-// on the Chinese copy (/zh/) the links stay on /zh/; the words are English on both (ENG / 中文 is on the hero)
+// on the Chinese copy (/zh/) the links stay on /zh/ and the five names are Chinese (navLabel); ENG / 中文 is on the hero
 const lang = getLang(Astro.url);
 const t = ui(lang);
 ---
@@ -44,7 +44,7 @@ const t = ui(lang);
           CATEGORY_SLUGS.map((slug) => (
             <li>
               <a href={categoryUrl(slug, lang)} aria-current={slug === current ? 'page' : undefined}>
-                {categoryText(slug, lang).label}
+                <span lang={lang === 'zh' ? 'zh-Hant-TW' : undefined}>{navLabel(slug, lang)}</span>
               </a>
             </li>
           ))

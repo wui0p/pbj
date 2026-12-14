@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { CATEGORY_SLUGS, categoryText } from '../consts';
+import { CATEGORY_SLUGS, categoryText, navLabel } from '../consts';
 import { categoryLabel, categoryUrl, itemHref, langOf, linkKind, linkKindText, metaText, underConstruction, type Post } from '../utils';
 import { getLang, ui, zhMark } from '../i18n';
 
@@ -32,7 +32,7 @@ const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
           CATEGORY_SLUGS.map((slug) => (
             <li>
               <a class="menu__item" href={categoryUrl(slug, lang)}>
-                <span class="menu__name"><span class="menu__mark">{categoryText(slug, lang).label}</span></span>
+                <span class="menu__name"><span class="menu__mark" lang={zh ? 'zh-Hant-TW' : undefined}>{navLabel(slug, lang)}</span></span>
                 <span class="menu__info">
                   {countText(slug)} · {categoryText(slug, lang).blurb}
                 </span>
@@ -159,6 +159,7 @@ const countText = (slug: (typeof CATEGORY_SLUGS)[number]) =>
 
   /* butter highlighter that sweeps in behind the name on hover / keyboard focus */
   .menu__mark {
+    line-height: inherit; /* the Chinese names keep the Menu's spacing, not the taller Chinese-text line height */
     background-image: linear-gradient(var(--butter), var(--butter));
     background-repeat: no-repeat;
     background-position: 0 85%;

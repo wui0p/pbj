@@ -21,14 +21,22 @@ export const CATEGORIES: Record<CategorySlug, Named & { zh: Named }> = {
     blurb: 'My work and jobs for teaching',
     zh: { label: '教學', blurb: '我的教學工作與經歷' },
   },
-  thoughts: { label: 'Thoughts', blurb: 'Things I want to share', zh: { label: '想法', blurb: '我想分享的事' } },
+  thoughts: { label: 'Thoughts', blurb: 'Things I want to share', zh: { label: '心得', blurb: '我想分享的事' } },
   misc: { label: 'Misc', blurb: 'Random things about me', zh: { label: '雜記', blurb: '關於我的大小事' } },
-  travel: { label: 'Travel', blurb: 'Fly away from my problems', zh: { label: '旅行', blurb: '飛離我的煩惱' } },
+  travel: { label: 'Travel', blurb: 'Fly away from my problems', zh: { label: '旅遊', blurb: '飛離我的煩惱' } },
 };
 
 /** a category's name and blurb in that language */
 export const categoryText = (slug: CategorySlug, lang: Lang = 'en'): Named =>
   CATEGORIES[slug]; // the menu and category names stay English on the Chinese copy too
+
+/**
+ * The category's name in the top bar and as The Menu's names (2026-12-14, Jeffrey's picks): Chinese on the Chinese
+ * copy (研究 教學 心得 雜記 旅遊). Everywhere else (The Menu's short lines, the category pages, labels, back links)
+ * the names stay English.
+ */
+export const navLabel = (slug: CategorySlug, lang: Lang = 'en'): string =>
+  lang === 'zh' ? CATEGORIES[slug].zh.label : CATEGORIES[slug].label;
 
 /**
  * My teaching in numbers, in this order. Shown on the home page (EDUCATION, the 3D bars) and beside
