@@ -117,13 +117,13 @@ const switchTo = [
   // ENG / 中文 opens the other language's home page, with anything you had open still open (src/langSwitch.ts)
   initLangSwitch();
 
-  // 有中文版: only for browsers set to Chinese (zh, zh-TW, zh-CN, ...), and only until they've opened the Chinese
+  // 有中文版: only when the browser's preferred (first) language is Chinese (zh, zh-TW, zh-CN, ...; 2026-12-14,
+  // Jeffrey: English-first browsers that also list Chinese don't get it), and only until they've opened the Chinese
   // version during this visit. No redirect: they choose.
   const hint = document.querySelector<HTMLAnchorElement>('[data-zh-hint]');
   const HINT_SEEN = 'pbj:zh-hint-seen';
-  const readsChinese = (navigator.languages?.length ? navigator.languages : [navigator.language]).some((l) =>
-    /^zh\b/i.test(l),
-  );
+  const preferred = navigator.languages?.[0] ?? navigator.language ?? '';
+  const readsChinese = /^zh\b/i.test(preferred);
   let hintSeen = false;
   try {
     hintSeen = sessionStorage.getItem(HINT_SEEN) === '1';
