@@ -54,6 +54,38 @@ const alternates = {
     <slot />
     <ArtNotes />
     <script is:inline>
+      // Loading pictures show a plain sand box (global.css). Once a picture has loaded it's marked, so the sand behind
+      // it goes away (pictures with see-through parts stay clear), and the picture fades in out of the sand: a sand
+      // layer is laid over it for a moment and faded away (fading the picture itself would fade its sand too).
+      // Pictures that were already there when the page opened (e.g. from the cache) just show, with no fade.
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const loaded = (img) => img.setAttribute('data-loaded', '');
+      const fadeIn = (img) => {
+        // not on the falling boards, nor on pictures nobody can see (e.g. inside a closed question or series)
+        if (reduce || img.classList.contains('board') || !img.offsetWidth || !img.offsetHeight) return;
+        if (img.checkVisibility && !img.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) return;
+        const cs = getComputedStyle(img);
+        const veil = document.createElement('span');
+        veil.setAttribute('aria-hidden', 'true');
+        // the sand layer sits exactly on the picture (same box, same rounded corners); the box round a torn-edged
+        // painting clips it to the same shape as the painting
+        veil.style.cssText = `position:absolute;left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px;background:var(--sand);border-radius:${cs.borderRadius};pointer-events:none;z-index:${cs.position === 'static' ? 'auto' : cs.zIndex}`;
+        img.after(veil);
+        veil.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-out' }).finished.finally(() => veil.remove());
+      };
+      document.addEventListener(
+        'load',
+        (e) => {
+          const img = e.target;
+          if (!(img instanceof HTMLImageElement) || img.hasAttribute('data-loaded')) return;
+          loaded(img);
+          fadeIn(img);
+        },
+        true,
+      );
+      document.querySelectorAll('img').forEach((img) => img.complete && img.naturalWidth && loaded(img));
+    </script>
+    <script is:inline>
       // Arriving at a #section from another page (e.g. "← MAIN PAGE" → /#menu): make sure we end up there once
       // the page has settled, then turn on smooth scrolling for jumps within the page.
       // (unless the visitor has already started moving around themselves)

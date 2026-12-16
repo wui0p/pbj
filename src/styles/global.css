@@ -110,6 +110,13 @@ html.zh-copy {
   line-height: 1.85;
 }
 
+/* While a picture is still loading, its box is plain sand (2026-12-17, no shine); then the picture fades in out of
+   the sand. The script at the end of Base.astro does the fade and takes the sand away once the picture has loaded,
+   so pictures with see-through parts stay clear. Not on the falling boards (decorative, see-through). */
+img:not(.board):not([data-loaded]) {
+  background-color: var(--sand);
+}
+
 img {
   max-width: 100%;
   height: auto;
