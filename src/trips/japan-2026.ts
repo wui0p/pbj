@@ -19,7 +19,8 @@ const photo = (day: number, hhmmss: string, alt: string): TripPhoto => {
   if (!file) throw new Error(`Japan 2026: no photo day-${day}/${hhmmss}.jpg (run tools/prepare_trip_images.py)`);
   return { kind: 'photo', src: file.default, alt, time: `${hhmmss.slice(0, 2)}:${hhmmss.slice(2, 4)}` };
 };
-const note = (text: string, link?: TripNote['link']): TripNote => ({ kind: 'note', text, link });
+/** a note: the English, then its Chinese (shown on /zh/; descriptions only, 2026-12-17), then an optional link */
+const note = (text: string, zh?: string, link?: TripNote['link']): TripNote => ({ kind: 'note', text, zh, link });
 
 const day1 = (hhmmss: string, alt: string) => photo(1, hhmmss, alt);
 const day2 = (hhmmss: string, alt: string) => photo(2, hhmmss, alt);
@@ -37,6 +38,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day1('131328', 'Four green Taiwan passports with boarding passes tucked inside, held up at the airport'),
     note(
       'My friend accidentally brought his 12-year-old passport. This is the first time I’ve seen someone do this in person, so it really shocked me. Even though it did not really affect me getting on the plane, I was still worried about him until his brother brought his correct passport to the terminal. Really stressful. As for the old passport, we helped him rip it into shreds and throw it into the trash can.',
+      '我朋友不小心帶了他 12 年前辦的舊護照。這是我第一次親眼看到有人這樣，真的把我嚇到了。雖然這不太影響我登機，我還是一直替他擔心，直到他哥哥把正確的護照送到航廈。真的很緊張。至於那本舊護照，我們幫他撕成碎片，丟進了垃圾桶。',
     ),
     day1('134033', 'Our plane waiting at the gate under a cloudy sky'),
     day1('161414', 'A green can of snacks and a bottle of tea, ready for the flight'),
@@ -45,6 +47,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day1('172711', 'The wing against the sunset, seen through the round plane window'),
     note(
       'The first day should always be the airplane day. You don’t want to arrive in a new country during the day. It’s best to arrive when the room is ready so you can put your luggage down or go to sleep.',
+      '第一天就應該是搭飛機的日子。你不會想在白天抵達一個新的國家，最好是在房間準備好的時候抵達，這樣就可以直接放下行李，或是去睡覺。',
     ),
     day1('203321', 'City lights at night through a rainy window'),
     day1('210755', 'Rolling a turquoise suitcase through the station at night'),
@@ -52,6 +55,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day1('222035', 'A plate of grilled skewers at a late-night izakaya'),
     note(
       'I enjoy late-night Japanese skewers in Japan because they are much more affordable and delicious there, compared to Taiwan.',
+      '我很喜歡在日本吃宵夜串燒，因為跟台灣比起來，日本的串燒便宜很多，也好吃很多。',
     ),
     day1('223338', 'A grilled dish topped with bonito flakes'),
   ],
@@ -61,12 +65,14 @@ const DAYS: Record<number, TripEntry[]> = {
     day2('070730', 'An empty crossroads between tall buildings, early in the morning'),
     note(
       'I rarely get a good night’s sleep when I change to a new place. I woke up way earlier than everyone else, so I just got up and roamed the streets around our Airbnb.',
+      '換到新環境時，我很少能好好睡一覺。我比大家都早醒，所以乾脆起床，在 Airbnb 附近的街上閒晃。',
     ),
     day2('090302', 'A long shopping street seen from a footbridge, lined with shops and signs'),
     day2('103409', 'Through the monorail window: green-roofed houses among the trees'),
     day2('103656', 'A hanging monorail waiting at the station platform'),
     note(
       'This day was for Kamakura City, a place my friends really wanted to go to. You don’t need to take the monorail to get there, but we wanted to experience it. We went to the effort of taking it, going the other way around to Kamakura, but it was underwhelming.',
+      '這天是鎌倉之旅，是我朋友們很想去的地方。去鎌倉其實不用搭單軌電車，但我們想體驗看看，所以特地繞了遠路搭過去，結果沒有想像中厲害。',
     ),
     day2('105319', 'A sunny street with a coffee shop and power lines overhead'),
     day2('105332', 'A green and cream tram passing a level crossing while people take photos'),
@@ -84,6 +90,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day2('122424', 'Orange, lime and green drinks on a cafe table, with the sea through the window'),
     note(
       'This cafe is great: good view, good service, good food, but expensive. My friend got a vegetable juice, and it was disgusting. We saw a girl at another table who also ordered the green juice; she took a sip, looked disgusted, and left it at the edge of the table.',
+      '這間咖啡廳很棒：景色好、服務好、餐點也好吃，就是很貴。我朋友點了一杯蔬菜汁，超難喝。我們還看到隔壁桌一個女生也點了那杯綠色的果汁，她喝了一口，一臉嫌棄，然後就把它放到桌子邊邊。',
     ),
     day2('123758', 'A cheeseburger with fries and salad on a white plate'),
     day2('132249', 'Fluffy pancakes with banana slices and a small jug of syrup'),
@@ -94,7 +101,10 @@ const DAYS: Record<number, TripEntry[]> = {
     day2('142722', 'Close up of the bronze Great Buddha against a blue sky'),
     day2('150456', 'A big red lantern hanging in a wooden temple gate'),
     day2('150929', 'Blue hydrangeas beside a wooden rail'),
-    note('The blue flowers here are really pretty, and they match my favorite color, blue.'),
+    note(
+      'The blue flowers here are really pretty, and they match my favorite color, blue.',
+      '這裡的藍色花真的很漂亮，剛好是我最喜歡的顏色。',
+    ),
     day2('151356', 'A stream running through a shady temple garden'),
     day2('151402', 'A small waterfall over mossy rocks in the garden'),
     day2('151603', 'A covered incense burner in front of a small stone statue'),
@@ -117,6 +127,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day2('173215', 'A station platform in the evening, the tracks stretching away'),
     note(
       'We had some time after leaving Kamakura, so we went to Shibuya for dinner. I slept the whole way on the train.',
+      '離開鎌倉後還有一點時間，所以我們去澀谷吃晚餐。我在電車上一路睡到底。',
     ),
     day2('190550', 'A mirror selfie in a changing room, wearing a navy football shirt'),
     day2('192056', 'Tall buildings and bright shop signs at dusk'),
@@ -132,6 +143,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day3('101328', 'The busy Shibuya crossing seen from high above'),
     note(
       'Today is a full day of shopping and sightseeing in Shibuya. The most popular spot in Shibuya must be Shibuya Sky, and I recommend going there if it is your first time in Shibuya.',
+      '今天一整天都在澀谷逛街和觀光。澀谷最熱門的景點一定是 Shibuya Sky，如果你是第一次來澀谷，我很推薦上去看看。',
     ),
     day3('101625', 'A long dark escalator rising toward the light'),
     day3('101854', 'Tokyo stretching to the horizon, seen from the top of a tower'),
@@ -152,6 +164,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day3('140458', 'A hamburger steak topped with green onion, next to a raw egg yolk'),
     note(
       'I love Japanese hamburger steak, especially this one, right under Parco in Shibuya. My mother stumbled upon this store once and recommended that I try it. It is the best hamburger steak I have ever had, worth the 40-minute wait.',
+      '我很愛日式漢堡排，尤其是這家，就在澀谷 Parco 的樓下。我媽媽有一次偶然發現這家店，推薦我來吃。這是我吃過最好吃的漢堡排，排 40 分鐘也值得。',
     ),
     day3('151332', 'A big white figure of a cat-like creature inside a glowing blue tube'),
     day3('151415', 'A wall sprayed with pink and white graffiti'),
@@ -164,12 +177,14 @@ const DAYS: Record<number, TripEntry[]> = {
     day3('184808', 'Two glasses of bright green melon soda at a sushi restaurant'),
     note(
       'My brother also told us to try Sushiro in Japan. Even though we have it in Taiwan, it is cheaper there and has more dishes to choose from. This melon soda is one of my brother’s favorite things about Sushiro in Japan, but honestly, it is not really for me. It was just a sweet soda.',
+      '我哥哥也叫我們在日本吃吃看壽司郎。雖然台灣也有，但日本的比較便宜，品項也更多。這杯哈密瓜汽水是我哥在日本壽司郎最喜歡的東西之一，但老實說，我不太喜歡，就只是一杯甜甜的汽水。',
     ),
     day3('185202', 'Plates of salmon and other sushi on the table'),
     day3('204309', 'Glasses of iced milk tea on a wooden table'),
     day3('204502', 'Iced milk tea and a slice of blueberry cake'),
     note(
       'I saw this on Instagram, where people called it the best milk tea in Tokyo. It has a really strong tea taste, which I enjoy, but I would not say it is a must-try store in Shibuya. One of my favorite fruits is blueberry, so I thought the cake was good.',
+      '我在 Instagram 上看到這家，大家說是東京最好喝的奶茶。茶味真的很濃，我很喜歡，但我不會說這是澀谷必吃的店。藍莓是我最喜歡的水果之一，所以我覺得這個蛋糕不錯。',
     ),
     day3('212731', 'The lit-up Parco sign at night, with a big cartoon poster below'),
     day3('212740', 'A wide, quiet street at night with a red bus going by'),
@@ -178,6 +193,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('093849', 'A wet street between tall grey buildings on a rainy morning'),
     note(
       'Today is the only day it rained on our trip to Tokyo. It’s nice that our Airbnb gave us an umbrella, or else my friends (whom I told to bring their own small foldable umbrellas) would have needed to go and buy a new umbrella in Japan.',
+      '今天是我們東京之旅唯一下雨的一天。還好 Airbnb 有提供雨傘，不然我朋友們（我明明叫他們自己帶小折傘）就得在日本買新的傘了。',
     ),
     day4('102115', 'A blue deer sculpture in a flower bed beside a signpost'),
     day4('102310', 'A wide path between the trees, people with umbrellas far ahead'),
@@ -189,6 +205,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('104613', 'A big poster of three young actors holding a film clapperboard'),
     note(
       'I really enjoy Harry Potter, and I had come to the Harry Potter Tokyo Museum before, but this time I had finished listening to the audiobooks of the whole 7-book series, so I got more out of this trip to the museum. One of my friends has never watched any Harry Potter, but he said he still wanted to come.',
+      '我很喜歡哈利波特，之前也來過東京哈利波特影城，但這次我已經聽完整套七集的有聲書，所以這趟收穫更多。我有一個朋友從來沒看過任何哈利波特，但他說還是想一起來。',
     ),
     day4('110728', 'A crowd in front of a great wooden door in a stone hall'),
     day4('110744', 'Tall stone statues of knights along a castle wall'),
@@ -198,12 +215,14 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('112726', 'Old portraits on a stone wall, one of them a moving picture of us'),
     note(
       'Last time I came here, I never went on these kinds of interactive things, because it was just me looking around. This time I came with friends, so it was worth the wait.',
+      '上次來的時候，因為只有我一個人在逛，所以我都沒有玩這些互動的東西。這次跟朋友一起來，排隊也很值得。',
     ),
     day4('113232', 'A giant stone chessboard set with tall pieces'),
-    note('I’m a 1050-rated player in chess... but I fell off later because I played it less.', {
-      words: '1050-rated player in chess',
-      to: '/category/misc/#chess',
-    }),
+    note(
+      'I’m a 1050-rated player in chess... but I fell off later because I played it less.',
+      '我是西洋棋 1050 分的玩家……不過後來比較少下，分數就掉下去了。',
+      { words: '1050-rated player in chess', zhWords: '西洋棋 1050 分的玩家', to: '/category/misc/#chess' },
+    ),
     day4('120953', 'Tall bookshelves and arched windows in a stone library set'),
     day4('121000', 'A huge armillary sphere hanging over a statue of a hooded figure'),
     day4('121756', 'Friends looking at a flying car caught in the trees'),
@@ -233,6 +252,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('175004', 'A tall slice of fruit cake layered with cream'),
     note(
       'This cafe was chosen by one of my friends because he wanted to try the strawberry cake, but this branch does not have strawberry; only specific branches do.',
+      '這家咖啡廳是我一個朋友選的，因為他想吃草莓蛋糕，但這間分店沒有草莓口味，只有特定的分店才有。',
     ),
     day4('183931', 'Tall glass towers over a plaza in the evening'),
     day4('190315', 'Tokyo Tower at the end of a long street, people taking photos'),
@@ -242,6 +262,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('194603', 'A notice in Japanese on a pillar at the closed parking lot'),
     note(
       'All my other friends went to a club, which I have no interest in, so I walked around Tokyo Tower. There is a very famous photo spot on Instagram, but it was closed because a car hit the booth, so the parking lot (where the spot is) was closed, and I was afraid to trespass in another country.',
+      '其他朋友都去夜店了，我對那個沒興趣，所以自己在東京鐵塔附近散步。Instagram 上有一個很有名的拍照點，但因為有車子撞到了收費亭，停車場（拍照點就在那裡）被封起來了，我也不敢在別的國家擅自闖進去。',
     ),
     day4('194858', 'Tokyo Tower glowing above a temple roof'),
     day4('200824', 'Tokyo Tower lit in blue and red between apartment blocks'),
@@ -249,6 +270,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('204053', 'Grilled skewers, sliced beef and edamame with a big glass of beer'),
     note(
       'That day, Fable 5.1 was re-released, so I tried it out to see how good it is. I asked what I should do if I had 2 hours around Tokyo Tower, and it recommended this skewer place for dinner. It was packed, so I could only sit at the one outdoor table they had left.',
+      '那天剛好 Fable 5.1 重新推出，所以我試用看看它有多厲害。我問它如果在東京鐵塔附近有 2 小時可以做什麼，它推薦了這家串燒店當晚餐。店裡客滿，我只能坐在僅剩的一張戶外桌。',
     ),
     day4('204542', 'Picking up a skewer at an outdoor table'),
     day4('213259', 'An empty glass and a plate of fries'),
@@ -260,6 +282,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day4('222945', 'A blurry shadow on the road at night'),
     note(
       'I’m so lightheaded. I got a little drunk from those 2 large cups of alcohol, and the walk back to my friends was uncomfortable.',
+      '我頭好暈。喝了那 2 大杯酒有點醉，走回去找朋友的路上很不舒服。',
     ),
     day4('223132', 'An old apartment building under the night sky'),
     day4('224418', 'A round traffic mirror on a quiet street at night'),
@@ -270,7 +293,10 @@ const DAYS: Record<number, TripEntry[]> = {
     day5('110001', 'A crowd in front of a red temple gate with a giant red lantern'),
     day5('110145', 'The giant red lantern hanging in the gate'),
     day5('110324', 'Hands reaching up to touch the bottom of the giant lantern'),
-    note('We saw people touching the bottom of this large lantern, so I looked it up. It said that it would bring good fortune.'),
+    note(
+      'We saw people touching the bottom of this large lantern, so I looked it up. It said that it would bring good fortune.',
+      '我們看到有人在摸這個大燈籠的底部，所以我查了一下，據說可以帶來好運。',
+    ),
     day5('110432', 'A crowded shopping street leading to the temple'),
     day5('112700', 'A tall red two-storey temple gate above the crowd'),
     day5('112928', 'The main temple hall at the end of a wide stone path'),
@@ -284,6 +310,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day5('125244', 'Bowls of pork-bone ramen with rice and a boiled egg'),
     note(
       'This was the first time I had ever tried Ichiran Ramen, which is very famous in Taiwan, and people line up for a long time for it. We waited for around 30 minutes, and I was surprised that Japanese people also line up for this chain store, because there is other ramen in Japan that is so much better than this. This ramen doesn’t taste that good; it’s just mediocre in my opinion.',
+      '這是我第一次吃一蘭拉麵，它在台灣很有名，大家都會排很久。我們等了大概 30 分鐘，我很驚訝日本人也會排這家連鎖店，因為日本還有很多比這好吃太多的拉麵。我覺得這碗拉麵沒有那麼好吃，就只是普普通通。',
     ),
     day5('131104', 'An empty ramen bowl with writing on the bottom'),
     day5('140043', 'A busy station building covered in anime posters'),
@@ -291,11 +318,13 @@ const DAYS: Record<number, TripEntry[]> = {
     day5('155341', 'A wall of racing team shirts under a poster of two drivers'),
     note(
       'I finally found an Adidas store that sells the F1 merch, but at this point I’m still thinking about whether I’m going to buy it, because it was quite expensive and I don’t think I’ll wear it regularly.',
+      '我終於找到一家有賣 F1 周邊的 Adidas，但這時候我還在猶豫要不要買，因為它很貴，而且我覺得自己不會常常穿。',
     ),
     day5('160654', 'Crowds crossing a wide street between glass towers'),
     day5('164251', 'Shelves of caps in many colours'),
     note(
       'One of my friends wanted to buy a cap, which is much cheaper in Japan compared to Taiwan. In the end, all 4 of us bought one, and to this day I have only worn it on this Japan trip, because right now my hair is just not good for wearing a hat.',
+      '我一個朋友想買帽子，日本的帽子比台灣便宜很多。最後我們 4 個人都買了一頂，而我到現在也只有在這趟日本旅行戴過，因為我現在的髮型實在不適合戴帽子。',
     ),
     day5('183718', 'A small shrine with paper lanterns between city buildings'),
     day5('184937', 'Holding banknotes over a small bamboo basket at the shrine’s water'),
@@ -305,6 +334,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day5('202939', 'Feet in front of a wooden restaurant door, still waiting'),
     note(
       'I always wanted to try Sukiyaki in Japan, but most places are way too expensive for students. I found this cheap one with a high rating, so we were willing to wait. I asked the people in front how long they had waited, and they said 40 minutes, so I thought it was not that bad... I was wrong; we waited for almost 2 hours. Personally, I think it was worth the wait. It was really cheap for what it is, and very, very, very delicious.',
+      '我一直很想在日本吃壽喜燒，但大部分的店對學生來說都太貴了。我找到這家便宜又高評價的店，所以我們願意排隊。我問排在前面的人等了多久，他們說 40 分鐘，我想說還好……結果我錯了，我們等了將近 2 個小時。我個人覺得很值得，以這個價格來說真的很便宜，而且非常、非常、非常好吃。',
     ),
     day5('205423', 'Iron sukiyaki pans heating on small gas stoves'),
     day5('210644', 'Sukiyaki bubbling in the pan with beef, rice and egg on the side'),
@@ -313,6 +343,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day5('220724', 'The shrine gate lit up at the end of a quiet street at night'),
     note(
       'Someone texted me that this shrine is powerful, and that her wish came true after visiting it. Therefore, I came back here after the Sukiyaki dinner.',
+      '有人傳訊息跟我說這間神社很靈驗，她去拜過之後願望就實現了。所以吃完壽喜燒之後，我又回來這裡。',
     ),
     day5('221235', 'An empty street at night'),
   ],
@@ -321,6 +352,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('101859', 'A limited express ticket from Shinjuku to Hakone-Yumoto held up at the window'),
     note(
       'One of my friends wanted to go to Hakone. If he had told me earlier, before I booked the Airbnb, I could have made it a 2-day trip, because getting from Tokyo to Hakone was like 2 hours on multiple trains, so you have to wake up and change trains.',
+      '我一個朋友想去箱根。如果他在我訂 Airbnb 之前早點說，我就可以排成兩天一夜，因為從東京到箱根要轉好幾班車，大概要 2 小時，得早起還要轉車。',
     ),
     day6('113219', 'A street in a mountain town, seen from a footbridge'),
     day6('113257', 'Buses and cars below the footbridge, green mountains behind'),
@@ -328,6 +360,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('120112', 'Inside a local bus'),
     note(
       'I never like taking buses in other countries, because it is very likely to go past the right stop, and it is really hard to go back to the place you want to go. This time, it also happened; we got on the wrong bus that didn’t stop at the stop we wanted, so we walked to the right bus stop.',
+      '我一直不喜歡在國外搭公車，因為很容易坐過站，要再回到想去的地方也很麻煩。這次也發生了，我們搭錯了公車，它沒有停我們要的那一站，所以我們只好走到正確的公車站。',
     ),
     day6('121442', 'A quiet mountain road lined with trees'),
     day6('121628', 'A car coming round a bend on a narrow mountain road'),
@@ -349,6 +382,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('141509', 'Thick clouds and fog over a viewing path'),
     note(
       'That day was very foggy. It had been a foggy and dimmer week for the whole Japan trip, which you can notice at Shibuya Sky. This place is on top of a mountain, which also makes it even foggier. It was said you could see Mount Fuji here if the day is clear.',
+      '那天霧很大。整趟日本旅行的那一週都霧霧的、比較陰暗，在 Shibuya Sky 的照片就看得出來。這裡在山頂上，所以霧又更濃了。據說天氣晴朗的時候，在這裡可以看到富士山。',
     ),
     day6('141557', 'Steam pouring down a volcanic valley under a green peak'),
     day6('141805', 'People walking up a path toward a viewing deck'),
@@ -357,6 +391,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('142841', 'A black egg held up in front of the steaming valley'),
     note(
       'The black egg is famous in Hakone, and it is said to add 7 years to your life for each egg you eat. For this photo, I took out the egg, and it was burning HOT!!',
+      '黑玉子是箱根的名產，據說每吃一顆可以延壽 7 年。拍這張照片時我把蛋拿出來，結果超級燙！！',
     ),
     day6('143019', 'A friend in sunglasses posing by the railing in front of the steam'),
     day6('143151', 'A friend making peace signs in front of the steaming valley'),
@@ -386,6 +421,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('174702', 'A friend fastening a silver bracelet on a wrist on the train'),
     note(
       'At the volcano in Hakone, I took off my silver bracelet because I was afraid of it getting black. After we left, I asked my friend to put it back on because it was hard to do it by yourself, but he messed up. It took him like 5 minutes to take it off. lol.',
+      '在箱根的火山，我把銀手環拿下來，因為怕它變黑。離開之後，我請朋友幫我戴回去，因為自己很難戴，結果他弄錯了，光是拆下來就花了他大概 5 分鐘。哈哈。',
     ),
     day6('183015', 'Walking along a long station platform in the evening'),
     day6('205116', 'A tall clock tower lit in blue above a plaza at night'),
@@ -393,6 +429,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day6('213418', 'The long Shake Shack receipt'),
     note(
       'I heard Shake Shack is a good place to try hamburgers. It was good, but really oily afterward and quite expensive for chain-store burgers. Next time, if I ever eat at Shake Shack again, I’ll have the lettuce wrap; I heard it is less oily.',
+      '我聽說 Shake Shack 是吃漢堡的好地方。好吃是好吃，但吃完很油，而且以連鎖店的漢堡來說蠻貴的。下次如果還會再吃 Shake Shack，我會點生菜包的版本，聽說比較不油。',
     ),
     day6('214941', 'A wide walkway between tall buildings, the tower glowing red at the end'),
     day6('220546', 'A busy street at night lined with bright signs'),
@@ -405,6 +442,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day7('112639', 'A cup of watermelon juice held up in front of the market stalls'),
     note(
       'Tsukiji Fish Market is just a large tourist trap. Nothing is really cheap there, and the only good food we tried there was the famous tamagoyaki. This watermelon juice was 4 times more expensive than in Taiwan. I thought it was going to be a high-class melon, but it tasted just like the one you can get at Taiwan’s night markets; not worth it.',
+      '築地市場根本就是一個大型觀光陷阱。那裡沒有什麼東西是真的便宜，我們吃到唯一好吃的只有很有名的玉子燒。這杯西瓜汁比台灣貴了 4 倍，我以為會是高級的西瓜，結果喝起來就跟台灣夜市買得到的一樣，不值得。',
     ),
     day7('120014', 'A grilled oyster on a paper plate'),
     day7('125457', 'A selfie in a round mirror in a station passage'),
@@ -428,11 +466,13 @@ const DAYS: Record<number, TripEntry[]> = {
     day7('151929', 'People walking down a narrow fashion street'),
     note(
       'This is Cat Street in Tokyo. It was called a fashion street for teenagers... it was not. They sell good and fashionable clothes, but they were just too expensive for students, especially since clothes should be cheaper in Japan. We looked around but bought nothing local.',
+      '這裡是東京的貓街，聽說是年輕人的時尚街……其實不是。這裡賣的衣服很好看也很時尚，但對學生來說實在太貴了，尤其衣服在日本應該要比較便宜才對。我們逛了一圈，但沒有買任何當地的東西。',
     ),
     day7('160748', 'A drink cup left on a post by the road'),
     day7('171053', 'A group mirror selfie in a sports shop, holding shopping bags'),
     note(
       'I changed my mind about whether to buy the F1 merch from Adidas. I went to a large store near us to buy it, with no hesitation. Even back in Taiwan, I still wear it casually with jeans, so all in all, I think it was worth it.',
+      '要不要買 Adidas 的 F1 周邊，我改變主意了。我到我們附近一家很大的門市，毫不猶豫就買了。就算回到台灣，我還是會隨性地搭牛仔褲穿，所以總而言之，我覺得很值得。',
     ),
     day7('172109', 'A giant 3D cat on a billboard above a busy corner'),
     day7('180019', 'A set meal of a hamburger steak, rice, miso soup and salad'),
@@ -454,6 +494,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day7('204635', 'Sitting by the glass edge of the rooftop, the city lights behind'),
     note(
       'I’m back at Shibuya Sky. Last year I came here, but it was raining, so they didn’t let me up even though I had a ticket to view the nightlife in Shibuya. I only got one night ticket (it was too hard to buy more than one), and all three of my friends said I should be the one to go, because I didn’t see it last time. I’m very grateful to have such good friends.',
+      '我又回到 Shibuya Sky 了。去年我來的時候在下雨，所以就算我有票，他們也不讓我上去看澀谷的夜景。這次我只搶到一張夜間的票（要買超過一張太難了），而我三個朋友都說應該讓我去，因為我上次沒看到。我很感謝有這麼好的朋友。',
     ),
     day7('204639', 'Another photo by the glass edge at night'),
     day7('204655', 'Sitting at the glass edge, seen from further back'),
@@ -478,6 +519,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day7('004356', 'After midnight: a friend walking ahead under a clear umbrella'),
     note(
       'Time to go drink at the bar. We drank too much; one of us started to puke and fell asleep on the side of the street. I took care of that friend, and I didn’t sleep that night.',
+      '去酒吧喝酒的時間到了。我們喝太多了，其中一個人開始吐，還在路邊睡著。我負責照顧那個朋友，那天晚上我都沒睡。',
     ),
     day7('005151', 'A cat sitting behind a gate on a quiet street at night'),
     day7('042515', 'A bag of snacks at dawn'),
@@ -494,6 +536,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day8('125557', 'A train ticket to Toyosu held up at the window'),
     note(
       'Today we move to another hotel. I think Tokyo Bay is a place that is very different from the typical Tokyo; a place to relax. Last time I went to the same hotel, and this time I also recommend this hotel.',
+      '今天要換到另一間飯店。我覺得東京灣跟一般印象中的東京很不一樣，是一個放鬆的地方。上次我也住過同一間飯店，這次我還是推薦它。',
     ),
     day8('130038', 'Friends asleep on their suitcases on the train'),
     day8('130245', 'The ticket held up inside the train, the bay outside'),
@@ -501,6 +544,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day8('141312', 'The hotel’s key card folder in hand'),
     note(
       'Two of my friends had a very bad hangover, so we asked if we could check in early. They do have the option to do so, but it costs money. All of us agreed to pay more so that they could rest and my other friends and I could also get a little rest, because it was quite a trip bringing two hungover people from the Airbnb to the new hotel.',
+      '我兩個朋友宿醉得很嚴重，所以我們問飯店能不能提早入住。他們是有這個選項，但要另外付錢。我們全部都同意多付一點，讓他們可以休息，我和其他朋友也可以稍微休息一下，因為要把兩個宿醉的人從 Airbnb 帶到新飯店，真的是一段很累的路。',
     ),
     day8('141819', 'Tall windows in the hotel lobby looking out over the water'),
     day8('141910', 'The view of the bay and a park from the hotel window'),
@@ -514,6 +558,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day8('181913', 'Thick slices of tamagoyaki with cucumber'),
     note(
       'This is the best tamagoyaki I have ever had. It was worth the trip to Skytree from our hotel.',
+      '這是我吃過最好吃的玉子燒，值得從飯店專程跑到晴空塔一趟。',
     ),
     day8('182240', 'A grilled eel rice bowl with small side dishes'),
     day8('182351', 'Close up of the grilled eel bowl'),
@@ -524,6 +569,7 @@ const DAYS: Record<number, TripEntry[]> = {
     day8('205204', 'People standing in a mirrored room full of hanging flowers'),
     note(
       'Personally, I think the most worthwhile place to go is Tokyo Bay TeamLab. It was magical and out of this world. The ticket was not expensive at all, and for what you can get from this experience, I’d say it’s even on the cheaper side.',
+      '我個人覺得最值得去的地方是東京灣的 TeamLab。它很夢幻，像是另一個世界。門票一點都不貴，以這個體驗能得到的東西來說，我甚至覺得算便宜。',
     ),
     day8('205311', 'Orchids hanging all around'),
     day8('205554', 'A wall of hanging orchids'),
@@ -581,7 +627,10 @@ const DAYS: Record<number, TripEntry[]> = {
     day9('094923', 'A busy crossing under a tall round building covered in signs'),
     day9('094925', 'A wide pavement by a station on a cloudy morning'),
     day9('100032', 'A Skyliner ticket to Narita Airport held up beside the suitcases'),
-    note('The day back to Taiwan.'),
+    note(
+      'The day back to Taiwan.',
+      '回台灣的日子。',
+    ),
     day9('111539', 'A big wall painting of game characters at the airport'),
     day9('113511', 'Self bag drop counters in the airport hall'),
     day9('121459', 'Waiting at the gate, a plane outside the big windows'),

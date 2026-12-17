@@ -39,14 +39,25 @@ const zh = lang === 'zh';
       <p>Now I try to be that teacher. Here is where I’ve been doing that:</p>
       </>
       )}
-      <ul class="edu__list">
-        <li>TA, Electronics (II)</li>
-        <li>Educator, “Physics World” exhibition</li>
-        <li>Physics TA &amp; tutor, private institute</li>
-      </ul>
+      {zh ? (
+        <ul class="edu__list" lang="zh-Hant-TW">
+          {/* Jeffrey's wording, 2026-12-17 */}
+          <li>電子學(二)大學助教</li>
+          <li>科博館「物理世界」展區教育督導</li>
+          <li>補習班物理助教與輔導老師</li>
+        </ul>
+      ) : (
+        <ul class="edu__list">
+          <li>TA, Electronics (II)</li>
+          <li>Educator, “Physics World” exhibition</li>
+          <li>Physics TA &amp; tutor, private institute</li>
+        </ul>
+      )}
       <!-- the same numbers as beside the Teaching page's painting (TEACHING_STATS in consts.ts) -->
       <ul class="edu__stats">
-        {TEACHING_STATS.map((s) => <li class="depth">{s.num} {s.label}</li>)}
+        {TEACHING_STATS.map((s) => (
+          <li class="depth" lang={zh ? 'zh-Hant-TW' : undefined}>{s.num} {zh ? s.zh : s.label}</li>
+        ))}
       </ul>
 
       <!-- goes to the Teaching page, where each job opens with its photo and details -->

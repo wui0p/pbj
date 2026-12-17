@@ -238,7 +238,7 @@ const lines = (text = '') => text.split(/(?<=[.。])\s*/).filter(Boolean);
                 {TEACHING_STATS.map((s) => (
                   <div class="tbanner__stat">
                     <dt class="tbanner__num">{s.num}</dt>
-                    <dd class="tbanner__label">{s.label}</dd>
+                    <dd class="tbanner__label" lang={zh ? 'zh-Hant-TW' : undefined}>{zh ? s.zh : s.label}</dd>
                   </div>
                 ))}
               </dl>

@@ -33,10 +33,16 @@ for (const { entries } of days)
 const isWide = (w: number, h: number) => w / h > 1.15;
 
 /** a note's text, split around the words that link elsewhere on the site (if it has a link) */
-const noteParts = ({ text, link }: TripNote) => {
-  const at = link ? text.indexOf(link.words) : -1;
-  if (!link || at === -1) return { before: text };
-  return { before: text.slice(0, at), words: link.words, href: lurl(link.to, getLang(Astro.url)), after: text.slice(at + link.words.length) };
+// On /zh/ a note shows its Chinese (when it has one), with the Chinese link words
+const zhPage = getLang(Astro.url) === 'zh';
+const noteParts = ({ text: en, zh, link }: TripNote) => {
+  const chinese = zhPage && !!zh;
+  const text = chinese ? zh : en;
+  const words = chinese ? link?.zhWords : link?.words;
+  const at = link && words ? text.indexOf(words) : -1;
+  const lang = chinese ? 'zh-Hant-TW' : undefined;
+  if (!link || !words || at === -1) return { before: text, lang };
+  return { before: text.slice(0, at), words, href: lurl(link.to, getLang(Astro.url)), after: text.slice(at + words.length), lang };
 };
 ---
 
@@ -89,8 +95,8 @@ const noteParts = ({ text, link }: TripNote) => {
                 </button>
               ) : (
                 <p class="story__tile story__note" style={`--k:${n % 5}`} data-reveal>
-                  {(({ before, words, href, after }) => (
-                    <span>
+                  {(({ before, words, href, after, lang }) => (
+                    <span lang={lang}>
                       {before}
                       {href && <a class="story__link" href={href}>{words}</a>}
                       {after}

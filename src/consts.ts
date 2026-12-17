@@ -43,10 +43,11 @@ export const navLabel = (slug: CategorySlug, lang: Lang = 'en'): string =>
  * the Teaching page's painting — edit them here and both follow.
  */
 export const TEACHING_STATS: { num: string; label: string; zh: string }[] = [
-  { num: '370+', label: 'hours of teaching', zh: '小時教學' },
-  { num: '90+', label: 'students taught', zh: '位學生' },
-  { num: '1020+', label: 'solutions written', zh: '份詳解' },
-  { num: '21', label: 'original problems written', zh: '道原創題目' },
+  // zh: Jeffrey's wording, 2026-12-17 (shown on /zh/ in EDUCATION and beside the Teaching page's painting)
+  { num: '370+', label: 'hours of teaching', zh: '小時教學時數' },
+  { num: '90+', label: 'students taught', zh: '位教過的學生' },
+  { num: '1020+', label: 'solutions written', zh: '份撰寫的詳解' },
+  { num: '21', label: 'original problems written', zh: '道自己出的原創題目' },
 ];
 
 /** The headed groups on each category page, in page order (a post picks one with `section:`). */
