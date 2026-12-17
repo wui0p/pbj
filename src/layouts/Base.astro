@@ -18,6 +18,8 @@ const t = ui(lang);
 const { title, description = t.siteDescription, bodyClass } = Astro.props;
 const fullTitle = title ? `${title} · ${t.titleSuffix}` : t.siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// link previews need the picture's full address (public/og-image.jpg)
+const ogImage = new URL(url('/og-image.jpg'), Astro.site);
 // the same page in each language, for search engines
 const alternates = {
   en: new URL(otherLangPath(Astro.url, 'en'), Astro.site),
@@ -41,6 +43,16 @@ const alternates = {
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={t.siteTitle} />
+    <!-- the link-preview picture (2026-12-17): the hero's Almond Blossom with JEFFREY WU / PORTFOLIO & BLOGS, no
+         boards, the painting filling it all; 1200x630, made from the hero itself, same on every page -->
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JEFFREY WU, Portfolio & Blogs, over Van Gogh's Almond Blossom" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
