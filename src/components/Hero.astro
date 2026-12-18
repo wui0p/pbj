@@ -199,6 +199,8 @@ const switchTo = [
   }
 
   .frame {
+    /* the painting loads in sky, the hero's own background, not the usual sand (2026-12-18) */
+    --load-bg: var(--sky);
     position: relative;
     width: var(--fw);
     display: flex;

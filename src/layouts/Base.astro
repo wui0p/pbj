@@ -83,7 +83,7 @@ const alternates = {
         veil.setAttribute('aria-hidden', 'true');
         // the sand layer sits exactly on the picture (same box, same rounded corners); the box round a torn-edged
         // painting clips it to the same shape as the painting
-        veil.style.cssText = `position:absolute;left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px;background:var(--sand);border-radius:${cs.borderRadius};pointer-events:none;z-index:${cs.position === 'static' ? 'auto' : cs.zIndex}`;
+        veil.style.cssText = `position:absolute;left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px;background:var(--load-bg, var(--sand));border-radius:${cs.borderRadius};pointer-events:none;z-index:${cs.position === 'static' ? 'auto' : cs.zIndex}`;
         img.after(veil);
         veil.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-out' }).finished.finally(() => veil.remove());
       };

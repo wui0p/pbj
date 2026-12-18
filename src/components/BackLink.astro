@@ -29,6 +29,13 @@ const { href, label, class: className } = Astro.props;
     transition: color 0.2s var(--ease);
   }
 
+  /* on post pages / the album, where the side bar's tab would cover it: the far right of its line */
+  .back-link--right {
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+  }
+
   .back-link svg {
     flex: none;
     width: 15px;

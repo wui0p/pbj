@@ -158,6 +158,19 @@ const toc = h2.length >= 2 ? h2 : headings.filter((h) => h.depth === 3);
     });
     // "On this page" links: close the bar, then jump
     drawer.querySelectorAll('[data-drawer-jump]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+    // "← THOUGHTS" etc. (2026-12-18): where the tab would cover it (phones, narrow windows), it moves to the far
+    // right of its line instead. Checked against where it would sit on the left, again whenever the window resizes.
+    const backLinks = [...document.querySelectorAll<HTMLElement>('main .back-link')];
+    const clearOfTab = () => {
+      const tabEdge = parseFloat(getComputedStyle(root).getPropertyValue('--tab-w')) + 10;
+      backLinks.forEach((link) => {
+        link.classList.remove('back-link--right');
+        if (link.getBoundingClientRect().left < tabEdge) link.classList.add('back-link--right');
+      });
+    };
+    clearOfTab();
+    addEventListener('resize', clearOfTab);
   }
 </script>
 

@@ -112,9 +112,10 @@ html.zh-copy {
 
 /* While a picture is still loading, its box is plain sand (2026-12-17, no shine); then the picture fades in out of
    the sand. The script at the end of Base.astro does the fade and takes the sand away once the picture has loaded,
-   so pictures with see-through parts stay clear. Not on the falling boards (decorative, see-through). */
+   so pictures with see-through parts stay clear. Not on the falling boards (decorative, see-through).
+   A part of the page can pick another colour with --load-bg (the hero's Almond Blossom loads in sky, 2026-12-18). */
 img:not(.board):not([data-loaded]) {
-  background-color: var(--sand);
+  background-color: var(--load-bg, var(--sand));
 }
 
 img {
