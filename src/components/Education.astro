@@ -61,7 +61,7 @@ const zh = lang === 'zh';
       </ul>
 
       <!-- goes to the Teaching page, where each job opens with its photo and details -->
-      <a class="btn-3d btn-3d--butter depth" href={categoryUrl('teaching', lang)}>{"See detailed teaching work"}</a>
+      <a class="btn-3d btn-3d--butter depth" href={categoryUrl('teaching', lang)} lang={zh ? 'zh-Hant-TW' : undefined}>{zh ? "更多教學內容" : "See detailed teaching work"}</a>
     </div>
 
     <!-- EDUCATION travels down this column as you scroll, leaving outlined "shells" behind -->

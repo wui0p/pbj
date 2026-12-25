@@ -79,9 +79,9 @@ const zh = lang === 'zh';
       </>
       )}
       <div class="ai__cta">
-        <span>{"Interested?"}</span>
+        <span lang={zh ? 'zh-Hant-TW' : undefined}>{zh ? "想知道更多嗎？" : "Interested?"}</span>
         <!-- the SNN capstone on the Research page: the same place its Pinned Items card goes -->
-        <a class="btn-3d btn-3d--butter depth" href={`${categoryUrl('research', lang)}#snn-capstone`}>{"Dive deeper"}</a>
+        <a class="btn-3d btn-3d--butter depth" href={`${categoryUrl('research', lang)}#snn-capstone`} lang={zh ? 'zh-Hant-TW' : undefined}>{zh ? "更多細節" : "Dive deeper"}</a>
       </div>
     </div>
   </div>
